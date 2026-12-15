@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product images 1100×1100</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#16191c,#eef1f3);--mut:light-dark(#5d656d,#a3abb3);--line:light-dark(#e1e5e9,#30363c);--teal:#0d7680;--red:#b0253f;--amber:#b06a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;display:grid;place-items:center;min-height:130px}
+#drop.over{border-color:var(--teal);color:var(--teal)}
+textarea{width:100%;min-height:130px;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;resize:vertical}
+.row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;padding:6px 12px}
+button{cursor:pointer}
+a>button{color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600;padding:6px 20px}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.col label{display:block;font-weight:700;margin-bottom:4px}.col small{font-weight:400;color:var(--mut)}
+.full{grid-column:1/-1}
+.rule{background:light-dark(#e8f4f5,#16302f);border-radius:8px;padding:10px 12px;font-size:15px}
+.gh,.gr{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 9.5em 2.6em;gap:8px;align-items:center}
+.gh{font-size:13px;font-weight:700;color:var(--mut);padding:0 0 4px}.gh em{font-weight:400;font-style:normal}
+.gr{padding:5px 0;border-top:1px solid var(--line);border-radius:6px}
+.gr.drag{background:light-dark(#e8f4f5,#16302f)}
+.gr .n{color:var(--mut);font-size:14px;text-align:right}
+.gr input[type=text]{width:100%;font-size:15px}
+.src2{display:flex;gap:6px;align-items:center}
+.att{white-space:nowrap;font-size:14px;min-height:44px;padding:4px 12px;flex:none;width:auto}
+.src2 input[type=text]{flex:1 1 auto;width:auto;min-width:0}
+.chipf{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:3px 6px;min-height:44px}
+.chipf img{width:36px;height:36px;object-fit:contain;background:#fff;border-radius:4px}
+.chipf span{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chipf button{min-height:32px;font-size:13px;padding:2px 8px}
+.stt{font-size:13px;font-weight:600;padding:3px 8px;border-radius:10px;text-align:center}
+.stt.ok{background:var(--teal);color:#fff}.stt.no{background:light-dark(#fde8ec,#3a1820);color:var(--red)}.stt.vz{color:var(--mut)}
+.gr.bad input[type=text]:placeholder-shown{border-color:var(--red)}
+.del{min-height:40px;padding:2px 10px}
+.addrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#tally{font-size:15px;color:var(--mut)}#tally b{color:var(--ink)}
+@media(max-width:700px){.gh{display:none}.gr{grid-template-columns:2em minmax(0,1fr) 2.6em}.gr .sku{grid-column:2}.gr .src2{grid-column:2}.gr .notes{grid-column:2}.gr .stt{grid-column:2;justify-self:start}.gr .del{grid-column:3;grid-row:1}}
+#match{font-size:15px;color:var(--mut);min-height:22px}
+#match.ok{color:var(--teal);font-weight:600}#match.bad{color:var(--red);font-weight:600}
+#filebox summary{cursor:pointer;font-weight:600;min-height:32px}
+#filebox #drop{margin:8px 0}
+textarea{line-height:1.6}
+.qi{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.qi{grid-template-columns:56px minmax(0,1fr)}.qi input{grid-column:1/-1}}
+.qi img,.qi .ph{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line);font-size:11px}
+.qi .nm{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.qi input{width:100%}
+.qi input.bad{border-color:var(--red);border-width:2px}
+.sku{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.sku button{font-size:13px;min-height:32px;padding:2px 10px;margin-left:6px;font-weight:400}
+.src{font-weight:400;color:var(--mut);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 10px}
+.bar .sp{flex:1}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#msg{color:var(--red);font-size:15px}
+.job{display:grid;grid-template-columns:140px 140px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+@media(max-width:640px){.job{grid-template-columns:1fr 1fr}.job .info{grid-column:1/-1}}
+.job img,.ph{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);display:block}
+.job img.res{cursor:zoom-in}
+.ph{display:grid;place-items:center;color:#777;font-size:14px}
+.cap{font-size:13px;color:var(--mut);margin-top:2px}
+.src{overflow-wrap:anywhere}
+.tipw{position:relative;display:inline-block;vertical-align:middle}
+.tipb{min-height:24px;width:24px;height:24px;padding:0;border-radius:50%;font:700 13px/1 Georgia,serif;font-style:italic;color:var(--teal);border:1.5px solid var(--teal);background:var(--card)}
+.tip{display:none;position:absolute;z-index:20;top:calc(100% + 8px);right:-10px;width:min(340px,80vw);background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.45;padding:12px 14px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:left}
+.tip::before{content:"";position:absolute;top:-6px;right:16px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.tipw:hover .tip,.tipw:focus-within .tip,.tipw.open .tip{display:block}
+.nt{font-size:14px;margin:2px 0;overflow-wrap:anywhere}.nt b{font-weight:600}
+.gr .notes{width:100%;font-size:14px}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:10px;color:#fff;background:var(--mut);margin:4px 6px 4px 0}
+.st.pronto{background:var(--teal)}.st.erro{background:var(--red)}.st.rev{background:var(--amber)}
+.link{display:flex;gap:6px;margin:8px 0}
+.link input{flex:1;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts select,.acts button{font-size:14px;min-height:40px}
+.err{color:var(--red);font-size:14px}
+dialog{border:0;padding:0;background:transparent;max-width:min(94vw,900px)}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog img{width:100%;background:#fff;border-radius:8px;display:block}
+#mark{background:var(--card);color:var(--ink);border-radius:12px;padding:16px;max-width:min(96vw,760px)}
+#mark::backdrop{background:rgba(0,0,0,.75)}
+#mark h2{font-size:19px;margin:0 0 4px}
+#mark p{margin:0 0 10px;color:var(--mut);font-size:15px}
+#stage{position:relative;touch-action:none;user-select:none;cursor:crosshair;display:inline-block;max-width:100%}
+#stage img{display:block;max-width:100%;max-height:62vh;border-radius:6px;cursor:crosshair}
+#rect{position:absolute;border:3px solid #ff2d55;background:rgba(255,45,85,.12);pointer-events:none;display:none}
+#mark .acts{margin-top:12px}
+.empty{color:var(--mut);text-align:center;padding:30px}
+button.danger{border-color:var(--red);color:var(--red)}
+#clr button.danger{background:var(--red);color:#fff;font-weight:600}
+#clr{background:var(--card);color:var(--ink);border-radius:12px;padding:18px;max-width:min(94vw,520px)}
+#clr::backdrop{background:rgba(0,0,0,.6)}
+#clr h2{font-size:19px;margin:0 0 6px}#clr p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+#clr .acts{margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Product images 1100×1100</h1>
+<p class="sub">Upload photos or paste links. Each image is processed only once and gets a permanent link with a white background, the product centered, and a margin.</p>
+
+<form class="panel" id="form">
+  <div class="rule full"><b>Each row is one image.</b> Fill in the <b>SKU_NAME</b> and <b>a link</b> or <b>attach the photo</b>. You can paste several spreadsheet rows at once into any column. <b>Instructions</b> is optional, for special cases: say what to keep or remove, e.g. <i>keep only the bed, remove the dog</i>. Only Photoroom AI uses it.</div>
+  <div class="full grid" id="grid" role="table" aria-label="Images for the queue">
+    <div class="gh" role="row"><span>#</span><span>SKU_NAME <em>required</em></span><span>LINK or PHOTO <em>one of them</em></span><span>Instructions <em>optional</em> <span class="tipw"><button type="button" class="tipb" aria-label="What is Instructions?" aria-describedby="tipins">i</button><span role="tooltip" id="tipins" class="tip"><b>Instructions (optional)</b><br>Use it only when the photo has more than the product. Say what to <b>keep</b> and what to <b>remove</b>, in English or Portuguese.<br><br><b>Examples</b><br>• keep only the bed, remove the dog<br>• manter só a cama e tirar o cachorro<br>• sem o tapete<br><br>Write "only" or ask to remove something to leave out the main subject (e.g. the dog).<br><br><b>Only Photoroom AI uses it.</b> The local AI ignores it. Changes outside the SOP (colors, labels, editing the product) are not done. Leave it empty for normal photos.</span></span></span><span>Status</span><span></span></div>
+    <div id="rows"></div>
+  </div>
+  <div class="full addrow"><button type="button" id="add">+ Add row</button><span id="tally" role="status"></span></div>
+  <input type="file" id="files" accept="image/*" hidden>
+  <div class="row2">
+    <label for="method">Method</label>
+    <select id="method"></select>
+    <button class="pri" type="submit" id="go">Process</button>
+    <span id="msg" role="status"></span>
+  </div>
+</form>
+
+<div class="bar">
+  <button class="chip" data-f="all" aria-pressed="true">All</button>
+  <button class="chip" data-f="rev" aria-pressed="false">To review</button>
+  <button class="chip" data-f="fila" aria-pressed="false">Queued</button>
+  <button class="chip" data-f="erro" aria-pressed="false">With errors</button>
+  <span class="sp" id="count"></span>
+  <button id="copyall" type="button">Copy finished links</button>
+  <a href="api/export.csv"><button type="button">Download spreadsheet (CSV)</button></a>
+  <button id="clear" type="button" class="danger">Clear history</button>
+</div>
+<div id="list"></div>
+</main>
+<dialog id="dlg"><img id="dimg" alt="Enlarged result"></dialog>
+<dialog id="clr">
+  <h2>Clear the whole history?</h2>
+  <p>This removes every image from the list, along with its original photo. Images still queued or processing stay. This cannot be undone.</p>
+  <label class="chk"><input type="checkbox" id="clrimg"> Also delete the final images. <b>Their links stop working</b>, including links already in a spreadsheet.</label>
+  <div class="acts"><button class="danger" type="button" id="clrgo">Clear history</button><button type="button" id="clrcancel">Cancel</button></div>
+</dialog>
+<dialog id="mark">
+  <h2>Mark the product</h2>
+  <p>Drag a rectangle around the whole product, including anything sitting on it. Only what is inside goes into the cutout.</p>
+  <div id="stage"><img id="mimg" alt="Original photo" draggable="false"><div id="rect"></div></div>
+  <div class="acts"><button class="pri" type="button" id="mgo" disabled>Cut out what I marked</button><button type="button" id="mcancel">Cancel</button></div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PATHS={fundo_branco:"white background: margin only",quadro_inteiro:"product fills the photo",ia_local:"local AI",ia_local_moldura:"AI inside a frame",ia_api:"Photoroom AI",ia_api_moldura:"Photoroom AI in a frame",ia_api_layout:"Photoroom AI + Photoroom layout",transparente:"transparent PNG",caixa:"marked product",texto:"guided by SKU_NAME",texto_moldura:"SKU_NAME in a frame",gemini:"Gemini + SKU_NAME",sem_recorte:"no cutout",sem_ia:"no AI"};
+const OLD={caixa:"Product marked by hand",auto_texto:"Guided by SKU_NAME (switched off)",texto:"Guided by SKU_NAME (switched off)",ia_local:"Local AI (forced)",sem_recorte:"No cutout",sem_ia:"No AI",auto_gemini:"Gemini",gemini:"Gemini"};
+const ST={fila:"queued",processando:"processing…",pronto:"done",erro:"error"};
+let methods={},jobs=[],filter="all",timer=null;
+
+async function api(path,opt){const r=await fetch(path,opt);if(!r.ok){let d=r.statusText;try{d=(await r.json()).detail||d}catch{}throw new Error(d)}return r.json()}
+
+async function init(){
+  const c=await api("api/config");methods=c.methods;
+  let saved=null;try{saved=localStorage.getItem("method")}catch{}
+  $("#method").innerHTML=Object.entries(methods).map(([k,v])=>`<option value="${esc(k)}"${k===saved?" selected":""}>${esc(v)}</option>`).join("");
+  load();
+}
+
+async function load(){
+  try{jobs=await api("api/jobs")}catch(e){$("#msg").textContent=e.message;return}
+  render();
+  clearTimeout(timer);
+  if(jobs.some(j=>j.status==="fila"||j.status==="processando"))timer=setTimeout(load,2000);
+}
+
+function render(){
+  const n=s=>jobs.filter(j=>j.status===s).length;
+  const rev=jobs.filter(j=>j.review&&j.status==="pronto").length;
+  $("#count").textContent=`${n("pronto")} done · ${n("fila")+n("processando")} queued · ${rev} to review · ${n("erro")} with errors`;
+  const vis=jobs.filter(j=>filter==="all"||(filter==="rev"?j.review&&j.status==="pronto":filter==="fila"?(j.status==="fila"||j.status==="processando"):j.status===filter));
+  if(!vis.length){$("#list").innerHTML=`<p class="empty">${jobs.length?"Nothing in this filter.":"No images yet. Upload photos or paste links above."}</p>`;return}
+  const opts=Object.entries(methods).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("");
+  $("#list").innerHTML=vis.map(j=>{
+    const ready=j.status==="pronto";
+    const name=j.source.length>90?"…"+j.source.slice(-90):j.source;
+    return `<div class="job" data-id="${esc(j.id)}">
+      <div><img src="api/jobs/${esc(j.id)}/original" alt="Original" loading="lazy"><div class="cap">Original</div></div>
+      <div>${ready?`<img class="res" src="${esc(j.link)}" alt="Result" loading="lazy">`:`<div class="ph">${esc(ST[j.status])}</div>`}<div class="cap">Result</div></div>
+      <div class="info">
+        <div class="sku">${esc(j.sku||"no SKU_NAME")}<button type="button" data-a="sku">Edit</button></div>
+        ${j.notes?`<div class="nt"><b>Instructions:</b> ${esc(j.notes)}</div>`:""}
+        <div class="src" title="${esc(j.source)}">${esc(name)}</div>
+        <span class="st ${esc(j.status)}">${esc(ST[j.status]||j.status)}</span>${ready&&j.review?`<span class="st rev">review</span>`:""}
+        <span class="cap">${esc(methods[j.method]||OLD[j.method]||j.method)}${ready?` · ${esc(PATHS[j.path]||j.path)} · ${esc(String(j.seconds))} s`:""}</span>
+        ${j.error?`<div class="err">${esc(j.error)}</div>`:""}
+        ${ready?`<div class="link"><input type="text" readonly value="${esc(j.link)}" aria-label="Permanent link"><button type="button" data-a="copy">Copy</button></div>`:""}
+        <div class="acts">
+          <select aria-label="Reprocess with">${opts}</select><button type="button" data-a="redo">Reprocess</button>
+          <button type="button" data-a="mark">Mark the product</button>
+          ${ready&&j.review?`<button type="button" data-a="ok">Looks good</button>`:""}
+          <button type="button" data-a="del">Remove from list</button>
+        </div>
+      </div></div>`}).join("");
+}
+
+$("#list").addEventListener("click",async e=>{
+  const b=e.target.closest("button,img.res");if(!b)return;
+  const card=b.closest(".job"),id=card.dataset.id;
+  if(b.matches("img.res")){$("#dimg").src=b.src;$("#dlg").showModal();return}
+  try{
+    if(b.dataset.a==="copy"){await navigator.clipboard.writeText(card.querySelector(".link input").value);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)}
+    if(b.dataset.a==="redo"){const fd=new FormData();fd.append("method",card.querySelector(".acts select").value);await api(`api/jobs/${id}/reprocess`,{method:"POST",body:fd});load()}
+    if(b.dataset.a==="mark"){openMark(id);return}
+    if(b.dataset.a==="sku"){const j=jobs.find(x=>x.id===id);const box=card.querySelector(".sku");
+      card.querySelector(".nt")?.remove();
+      box.innerHTML=`<input type="text" value="${esc(j.sku||"")}" aria-label="SKU_NAME" style="width:min(100%,420px)"><input type="text" class="ntin" value="${esc(j.notes||"")}" placeholder="Instructions (optional)" aria-label="Instructions (optional)" maxlength="300" style="width:min(100%,420px);margin-top:6px;font-weight:400"> <button type="button" data-a="skusave">Save</button><div class="cap" style="font-weight:400">Saving changes the record. To apply new instructions, click Reprocess.</div>`;box.querySelector("input").focus();return}
+    if(b.dataset.a==="skusave"){const fd=new FormData();fd.append("sku",card.querySelector(".sku input").value);fd.append("notes",card.querySelector(".sku .ntin").value);await api(`api/jobs/${id}/sku`,{method:"POST",body:fd});load();return}
+    if(b.dataset.a==="ok"){await api(`api/jobs/${id}/ok`,{method:"POST"});load()}
+    if(b.dataset.a==="del"){await api(`api/jobs/${id}`,{method:"DELETE"});load()}
+  }catch(err){$("#msg").textContent=err.message}
+});
+$("#dlg").addEventListener("click",()=>$("#dlg").close());
+
+// --- draw a rectangle around the product
+let markId=null,box=null,start=null;
+const mimg=$("#mimg"),rect=$("#rect");
+function openMark(id){markId=id;box=null;rect.style.display="none";$("#mgo").disabled=true;mimg.src=`api/jobs/${id}/original`;$("#mark").showModal()}
+const pos=e=>{const r=mimg.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+function draw(a,b){const x1=Math.min(a[0],b[0]),y1=Math.min(a[1],b[1]),x2=Math.max(a[0],b[0]),y2=Math.max(a[1],b[1]);box=[x1,y1,x2,y2];
+  Object.assign(rect.style,{display:"block",left:x1*100+"%",top:y1*100+"%",width:(x2-x1)*100+"%",height:(y2-y1)*100+"%"});$("#mgo").disabled=(x2-x1)<.03||(y2-y1)<.03}
+$("#stage").addEventListener("pointerdown",e=>{e.preventDefault();start=pos(e);$("#stage").setPointerCapture(e.pointerId);draw(start,start)});
+$("#stage").addEventListener("pointermove",e=>{if(start)draw(start,pos(e))});
+$("#stage").addEventListener("pointerup",e=>{if(start)draw(start,pos(e));start=null});
+$("#mcancel").addEventListener("click",()=>$("#mark").close());
+$("#mgo").addEventListener("click",async()=>{
+  if(!box)return;const fd=new FormData();fd.append("method","caixa");fd.append("box",box.map(v=>v.toFixed(4)).join(","));
+  try{await api(`api/jobs/${markId}/reprocess`,{method:"POST",body:fd});$("#mark").close();load()}catch(err){$("#msg").textContent=err.message}
+});
+
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{filter=c.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));render()}));
+
+$("#copyall").addEventListener("click",async()=>{
+  const links=jobs.filter(j=>j.status==="pronto").slice().reverse().map(j=>j.link).join("\n");
+  try{await navigator.clipboard.writeText(links);$("#msg").textContent="Links copied."}catch{$("#msg").textContent="Could not copy."}
+});
+
+// --- tooltip: tap to open on touch screens, Esc or tap elsewhere to close
+document.addEventListener("click",e=>{const w=e.target.closest(".tipw");document.querySelectorAll(".tipw.open").forEach(x=>{if(x!==w)x.classList.remove("open")});if(e.target.closest(".tipb"))w.classList.toggle("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".tipw.open").forEach(x=>x.classList.remove("open"));document.activeElement?.closest?.(".tipw")&&document.activeElement.blur()}});
+
+// --- clear history, after a confirmation
+$("#clear").addEventListener("click",()=>{$("#clrimg").checked=false;$("#clr").showModal();$("#clrcancel").focus()});
+$("#clrcancel").addEventListener("click",()=>$("#clr").close());
+$("#clrgo").addEventListener("click",async()=>{
+  const fd=new FormData();fd.append("delete_images",$("#clrimg").checked?"1":"0");
+  try{const r=await api("api/clear",{method:"POST",body:fd});$("#clr").close();
+    $("#msg").textContent=`History cleared: ${r.removed} image(s) removed`+(r.images_deleted?`, ${r.images_deleted} final image(s) deleted`:"")+(r.kept_in_queue?`. ${r.kept_in_queue} still in the queue.`:".");load()}
+  catch(err){$("#clr").close();$("#msg").textContent=err.message}
+});
+
+// --- queue rows: SKU_NAME && (link || photo)
+let rows=[], seq=0;
+const blank=()=>({id:++seq,sku:"",url:"",notes:"",file:null,thumb:null});
+const isUrl=u=>/^https?:\/\/\S+$/i.test(u);
+const state=r=>{
+  const sku=r.sku.trim(),src=r.file||r.url.trim();
+  if(!sku&&!src)return["vz","empty"];
+  if(!sku)return["no","SKU_NAME missing"];
+  if(!src)return["no","link or photo missing"];
+  if(!r.file&&!isUrl(r.url.trim()))return["no","invalid link"];
+  return["ok","complete"];
+};
+function ensureBlank(){if(!rows.length||state(rows[rows.length-1])[0]!=="vz")rows.push(blank())}
+function rowHtml(r,i){
+  const [k,t]=state(r);
+  const src=r.file
+    ?`<div class="chipf"><img src="${r.thumb}" alt=""><span title="${esc(r.file.name)}">${esc(r.file.name)}</span><button type="button" data-a="unfile">Change</button></div>`
+    :`<input type="text" data-f="url" value="${esc(r.url)}" placeholder="https://... (or attach the photo)" aria-label="Link for row ${i+1}" spellcheck="false"><button type="button" class="att" data-a="file">Attach photo</button>`;
+  return `<div class="gr" role="row" data-id="${r.id}"><span class="n">${i+1}</span>
+    <input class="sku" type="text" data-f="sku" value="${esc(r.sku)}" placeholder="E.g.: Square pet bed 60x60" aria-label="SKU_NAME for row ${i+1}" maxlength="150">
+    <div class="src2">${src}</div>
+    <input class="notes" type="text" data-f="notes" value="${esc(r.notes)}" placeholder="E.g.: keep only the bed, remove the dog" title="Optional. What to keep or remove when the photo has more than the product. Only Photoroom AI uses it." aria-label="Instructions for row ${i+1} (optional)" maxlength="300">
+    <span class="stt ${k}">${t}</span>
+    <button type="button" class="del" data-a="del" aria-label="Remove row ${i+1}">×</button></div>`;
+}
+function renderRows(){ensureBlank();$("#rows").innerHTML=rows.map(rowHtml).join("");tally()}
+function tally(){
+  const st=rows.map(r=>state(r)[0]),ok=st.filter(x=>x==="ok").length,no=st.filter(x=>x==="no").length;
+  $("#tally").innerHTML=`<b>${ok}</b> complete`+(no?` · <b style="color:var(--red)">${no}</b> incomplete`:"");
+  $("#go").disabled=!ok||no>0;
+}
+const rowOf=el=>rows.find(r=>r.id===+el.closest(".gr").dataset.id);
+function refreshRow(el){ // update status without re-rendering (keeps focus)
+  const r=rowOf(el),g=el.closest(".gr"),[k,t]=state(r),st=g.querySelector(".stt");
+  st.className="stt "+k;st.textContent=t;
+  if(rows[rows.length-1]===r&&k!=="vz"){rows.push(blank());$("#rows").insertAdjacentHTML("beforeend",rowHtml(rows[rows.length-1],rows.length-1))}
+  tally();
+}
+$("#rows").addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;rowOf(e.target)[f]=e.target.value;refreshRow(e.target)});
+// paste several lines from a spreadsheet: fill this row and the ones below
+$("#rows").addEventListener("paste",e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const txt=(e.clipboardData||window.clipboardData).getData("text");
+  if(!/[\n\t]/.test(txt.trim()))return;
+  e.preventDefault();
+  const start=rows.indexOf(rowOf(e.target));
+  txt.replace(/\r/g,"").split("\n").filter((l,i,a)=>l.trim()||i<a.length-1).forEach((line,k)=>{
+    while(rows.length<=start+k)rows.push(blank());
+    const r=rows[start+k],cells=line.split("\t").map(c=>c.trim());
+    if(cells.length>1){const u=cells.find(isUrl);if(u){r.url=u;r.file=null}const t=cells.filter(c=>c!==u&&c);if(t[0])r.sku=t[0];if(t.length>1)r.notes=t.slice(1).join(" ")}
+    else r[f]=cells[0];
+  });
+  renderRows();
+});
+let fileTarget=null;
+$("#rows").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const r=rowOf(b);
+  if(b.dataset.a==="file"){fileTarget=r;$("#files").click()}
+  if(b.dataset.a==="unfile"){r.file=null;r.thumb=null;renderRows()}
+  if(b.dataset.a==="del"){rows=rows.filter(x=>x!==r);renderRows()}
+});
+const attach=(r,f)=>{r.file=f;r.thumb=URL.createObjectURL(f);r.url=""};
+$("#files").addEventListener("change",e=>{const f=e.target.files[0];if(f&&fileTarget){attach(fileTarget,f);renderRows()}e.target.value=""});
+// drop photos on a row (one) or anywhere on the list (one new row each)
+$("#grid").addEventListener("dragover",e=>{e.preventDefault();document.querySelectorAll(".gr.drag").forEach(x=>x.classList.remove("drag"));e.target.closest(".gr")?.classList.add("drag")});
+$("#grid").addEventListener("dragleave",e=>{e.target.closest?.(".gr")?.classList.remove("drag")});
+$("#grid").addEventListener("drop",e=>{
+  e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;
+  const g=e.target.closest(".gr");let r=g?rowOf(g):null;
+  fs.forEach((f,k)=>{if(k===0&&r&&!r.file&&!r.url.trim()){attach(r,f);return}
+    const empty=rows.find(x=>state(x)[0]==="vz"&&!x.file);const t=empty||blank();if(!empty)rows.push(t);attach(t,f)});
+  renderRows();
+});
+$("#add").addEventListener("click",()=>{rows.push(blank());renderRows();$("#rows .gr:last-child .sku").focus()});
+$("#method").addEventListener("change",e=>{try{localStorage.setItem("method",e.target.value)}catch{}});
+
+$("#form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const bad=rows.filter(r=>state(r)[0]==="no");
+  if(bad.length){document.querySelectorAll(".gr").forEach(g=>g.classList.toggle("bad",state(rowOf(g))[0]==="no"));$("#msg").textContent="Complete the marked rows.";return}
+  const ok=rows.filter(r=>state(r)[0]==="ok");if(!ok.length)return;
+  const fd=new FormData(),files=[];
+  const items=ok.map(r=>r.file?(files.push(r.file),{file:files.length-1,sku:r.sku.trim(),notes:r.notes.trim()}):{url:r.url.trim(),sku:r.sku.trim(),notes:r.notes.trim()});
+  fd.append("method",$("#method").value);fd.append("items",JSON.stringify(items));files.forEach(f=>fd.append("files",f));
+  $("#go").disabled=true;$("#msg").textContent="Sending…";
+  try{const r=await api("api/jobs",{method:"POST",body:fd});
+    $("#msg").textContent=`${r.ids.length} image(s) queued.`+(r.errors.length?" Errors: "+r.errors.join(" | "):"");
+    rows=[];renderRows();load();
+  }catch(err){$("#msg").textContent=err.message;tally()}
+});
+renderRows();
+init();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# secrets: never commit
+keys.env
+*.env
+!keys.env.example
+.env
+
+# local data: database, originals and finished images
+dados/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# logs and editor / OS files
+*.log
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
