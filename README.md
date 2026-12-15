@@ -4,6 +4,10 @@ This app turns product photos into e-commerce main images: 1100×1100 px, pure w
 
 Background removal runs locally for free (BiRefNet) or through the paid Photoroom API (bring your own key).
 
+![Before and after: a detergent bottle photographed in a kitchen sink becomes a 1100×1100 image on a pure white background](docs/before-after.jpg)
+
+*Processed with the free local AI (BiRefNet), in about 20 seconds.*
+
 ## How the automatic mode works
 
 1. **Transparent PNG:** uses the cutout already in the file.
@@ -33,15 +37,15 @@ With both options, a photo already on a white background only gets its margin ad
 
 Requirements: Python 3.11 or newer (on Windows, tick "Add Python to PATH" when installing) and 16 GB of RAM (the local AI uses about 8 GB while it works).
 
-1. Unzip the file. It creates an `app` folder with `main.py`, `start.bat` and the other files.
+1. Download the code: `git clone` this repository, or on GitHub click **Code → Download ZIP** and unzip it.
 2. **Windows:** double-click `start.bat`.
-   **Mac/Linux:** in a terminal, `bash path/to/app/start.sh`.
+   **Mac/Linux:** in a terminal, `bash path/to/e-commerce-image-treatment/start.sh`.
 3. The first time it installs everything (a few minutes). After that it opens right away.
 
 If you prefer the terminal, the command must run **inside the folder that holds `main.py`**. Outside it you get the error `Could not import module "main"`:
 
 ```bash
-cd path/to/app
+cd path/to/e-commerce-image-treatment
 python -m venv .venv
 # Windows: .venv\Scripts\activate    |    Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
