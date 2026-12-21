@@ -3,229 +3,518 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product images 1100×1100</title>
+<title>E-Commerce Image Treatment</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Crect x='14' y='14' width='36' height='36' rx='4' fill='%23fff'/%3E%3Cpath d='M22 42l7-9 5 6 4-5 6 8z' fill='%232563eb'/%3E%3Ccircle cx='38' cy='24' r='3.5' fill='%232563eb'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#16191c,#eef1f3);--mut:light-dark(#5d656d,#a3abb3);--line:light-dark(#e1e5e9,#30363c);--teal:#0d7680;--red:#b0253f;--amber:#b06a00}
+:root{color-scheme:light dark;
+/* neutral palette: cool grays + blue accent */
+--bg:light-dark(#f4f6f9,#0f1419);--card:light-dark(#fff,#171d25);--soft:light-dark(#f8fafc,#1e2630);
+--ink:light-dark(#1f2933,#e8edf3);--mut:light-dark(#5f6b7a,#9aa7b6);--line:light-dark(#dfe4ea,#2c3541);
+--brand:#2563eb;--brand-hover:#1d4ed8;--brand-ink:light-dark(#1d4ed8,#7aa2ff);--brand-soft:light-dark(#eaf1ff,#1a2747);
+--ok:light-dark(#1d7a4a,#5fcf92);--ok-soft:light-dark(#e6f5ec,#15301f);
+--red:light-dark(#b0253f,#ff7a93);--red-soft:light-dark(#fde8ec,#3a1820);
+--amber:light-dark(#8a6500,#e0b44a);--amber-soft:light-dark(#fff6d9,#352b10);--r:12px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:28px;margin:0 0 4px}
-.sub{color:var(--mut);margin:0 0 18px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-@media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
-#drop{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;display:grid;place-items:center;min-height:130px}
-#drop.over{border-color:var(--teal);color:var(--teal)}
-textarea{width:100%;min-height:130px;font:inherit;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;resize:vertical}
-.row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-select,button,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;padding:6px 12px}
-button{cursor:pointer}
-a>button{color:var(--ink)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 14px}
+button:hover:not(:disabled){border-color:var(--brand)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600;padding:6px 20px}
-button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
-.col label{display:block;font-weight:700;margin-bottom:4px}.col small{font-weight:400;color:var(--mut)}
-.full{grid-column:1/-1}
-.rule{background:light-dark(#e8f4f5,#16302f);border-radius:8px;padding:10px 12px;font-size:15px}
-.gh,.gr{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 9.5em 2.6em;gap:8px;align-items:center}
-.gh{font-size:13px;font-weight:700;color:var(--mut);padding:0 0 4px}.gh em{font-weight:400;font-style:normal}
-.gr{padding:5px 0;border-top:1px solid var(--line);border-radius:6px}
-.gr.drag{background:light-dark(#e8f4f5,#16302f)}
+button.pri:hover:not(:disabled),button.gen:hover:not(:disabled){background:var(--brand-hover);border-color:var(--brand-hover)}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;padding:8px 22px;min-height:46px;font-size:17px}
+button.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+button.danger{color:var(--red)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+input[type=text]{min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 10px;width:100%;font-size:15px}
+
+/* header */
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.top{max-width:1200px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header{border-top:4px solid var(--brand)}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;letter-spacing:-.01em}
+.logo img{width:44px;height:44px;border-radius:11px;box-shadow:0 0 0 1px var(--line),0 2px 6px rgb(31 41 51/.08);flex:none}
+.logo small{display:block;font-weight:400;font-size:14px;color:var(--mut);letter-spacing:0}
+.sumbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-left:auto;font-size:14px;color:var(--mut)}
+.sumbar .sep{color:var(--line);font-style:normal;padding:0 2px}
+.sumbar button{border:0;background:transparent;min-height:34px;padding:4px 10px;border-radius:999px;color:var(--mut);white-space:nowrap}
+.sumbar button b{color:var(--ink);font-weight:700;font-size:16px;margin-right:4px;font-variant-numeric:tabular-nums}
+.sumbar button:hover:not(:disabled){background:var(--soft);color:var(--ink)}
+.sumbar button[aria-pressed=true]{background:var(--brand-soft);color:var(--brand-ink)}
+.sumbar button[aria-pressed=true] b{color:var(--brand-ink)}
+.sumbar button.hot b{color:var(--red)}
+.sumbar button.zero b{color:var(--mut);font-weight:600}
+.sumbar .empty0{padding:4px 10px}
+
+main{max-width:1200px;margin:0 auto;padding:20px 16px 80px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+h2{font-size:18px;margin:0 0 2px}
+.hint{color:var(--mut);font-size:14px;margin:0}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;font-weight:700;margin-right:8px;vertical-align:1px}
+
+/* 1. add images */
+#drop{margin-top:14px;border:2px dashed var(--line);border-radius:var(--r);padding:26px 16px;text-align:center;cursor:pointer;background:var(--soft);transition:border-color .15s,background .15s}
+#drop:hover,#drop.over{border-color:var(--brand);background:var(--brand-soft)}
+#drop b{font-size:17px;display:block}
+#drop span{color:var(--mut);font-size:14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0 6px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* rows */
+.gh,.gr{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1.5fr) 9em 2.6em;gap:8px;align-items:center}
+.gh{font-size:13px;font-weight:700;color:var(--mut);padding:6px 0}.gh em{font-weight:400;font-style:normal}
+.gr{padding:5px 0;border-top:1px solid var(--line)}
+.gr.drag{background:var(--brand-soft);border-radius:8px}
 .gr .n{color:var(--mut);font-size:14px;text-align:right}
-.gr input[type=text]{width:100%;font-size:15px}
 .src2{display:flex;gap:6px;align-items:center}
-.att{white-space:nowrap;font-size:14px;min-height:44px;padding:4px 12px;flex:none;width:auto}
-.src2 input[type=text]{flex:1 1 auto;width:auto;min-width:0}
-.chipf{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:3px 6px;min-height:44px}
-.chipf img{width:36px;height:36px;object-fit:contain;background:#fff;border-radius:4px}
+.att{white-space:nowrap;font-size:14px;flex:none}
+.chipf{display:flex;align-items:center;gap:8px;flex:1;border:1px solid var(--line);border-radius:8px;padding:3px 6px;min-height:42px}
+.chipf img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:4px}
 .chipf span{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chipf button{min-height:32px;font-size:13px;padding:2px 8px}
+.chipf button{min-height:30px;font-size:13px;padding:2px 8px}
 .stt{font-size:13px;font-weight:600;padding:3px 8px;border-radius:10px;text-align:center}
-.stt.ok{background:var(--teal);color:#fff}.stt.no{background:light-dark(#fde8ec,#3a1820);color:var(--red)}.stt.vz{color:var(--mut)}
+.stt.ok{background:var(--ok-soft);color:var(--ok)}.stt.no{background:var(--red-soft);color:var(--red)}.stt.vz{color:var(--mut)}
 .gr.bad input[type=text]:placeholder-shown{border-color:var(--red)}
-.del{min-height:40px;padding:2px 10px}
-.addrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.gr input.guess{background:var(--amber-soft)}
+.del{min-height:36px;padding:2px 10px}
+@media(max-width:700px){.gh{display:none}.gr{grid-template-columns:2em minmax(0,1fr) 2.6em}.gr .sku,.gr .src2{grid-column:2}.gr .stt{grid-column:2;justify-self:start}.gr .del{grid-column:3;grid-row:1}}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.foot .sp{flex:1}
 #tally{font-size:15px;color:var(--mut)}#tally b{color:var(--ink)}
-@media(max-width:700px){.gh{display:none}.gr{grid-template-columns:2em minmax(0,1fr) 2.6em}.gr .sku{grid-column:2}.gr .src2{grid-column:2}.gr .notes{grid-column:2}.gr .stt{grid-column:2;justify-self:start}.gr .del{grid-column:3;grid-row:1}}
-#match{font-size:15px;color:var(--mut);min-height:22px}
-#match.ok{color:var(--teal);font-weight:600}#match.bad{color:var(--red);font-weight:600}
-#filebox summary{cursor:pointer;font-weight:600;min-height:32px}
-#filebox #drop{margin:8px 0}
-textarea{line-height:1.6}
-.qi{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
-@media(max-width:640px){.qi{grid-template-columns:56px minmax(0,1fr)}.qi input{grid-column:1/-1}}
-.qi img,.qi .ph{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line);font-size:11px}
-.qi .nm{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
-.qi input{width:100%}
-.qi input.bad{border-color:var(--red);border-width:2px}
-.sku{font-weight:700;font-size:17px;overflow-wrap:anywhere}
-.sku button{font-size:13px;min-height:32px;padding:2px 10px;margin-left:6px;font-weight:400}
-.src{font-weight:400;color:var(--mut);font-size:13px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 10px}
+.guessnote{font-size:13px;color:var(--amber);display:none}
+.guessnote.show{display:inline}
+
+/* 2. progress */
+#prog{display:none}
+#prog.show{display:block}
+.pbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 6px}
+.pbar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .4s}
+.pline{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}.pline b{color:var(--ink)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--brand);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* 3. results */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .bar .sp{flex:1}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#msg{color:var(--red);font-size:15px}
-.job{display:grid;grid-template-columns:140px 140px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-@media(max-width:640px){.job{grid-template-columns:1fr 1fr}.job .info{grid-column:1/-1}}
-.job img,.ph{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);display:block}
-.job img.res{cursor:zoom-in}
-.ph{display:grid;place-items:center;color:#777;font-size:14px}
-.cap{font-size:13px;color:var(--mut);margin-top:2px}
-.src{overflow-wrap:anywhere}
-.tipw{position:relative;display:inline-block;vertical-align:middle}
-.tipb{min-height:24px;width:24px;height:24px;padding:0;border-radius:50%;font:700 13px/1 Georgia,serif;font-style:italic;color:var(--teal);border:1.5px solid var(--teal);background:var(--card)}
-.tip{display:none;position:absolute;z-index:20;top:calc(100% + 8px);right:-10px;width:min(340px,80vw);background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.45;padding:12px 14px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:left}
-.tip::before{content:"";position:absolute;top:-6px;right:16px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.chip{border-radius:999px;font-size:14px;min-height:36px;padding:4px 14px}
+.chip span{display:inline-block;min-width:1.6em;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--soft);font-size:12px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] span{background:var(--bg);color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button,.tools a{font-size:14px}
+a.btn{display:inline-flex;align-items:center;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 14px;color:inherit;text-decoration:none}
+a.btn:hover{border-color:var(--brand)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column}
+.pics{border-radius:var(--r) var(--r) 0 0;overflow:hidden}
+.job.rev{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.job.erro{border-color:var(--red)}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.pics figure{margin:0;background:#fff;position:relative}
+.pics img,.pics .ph{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#fff}
+.pics .ph{display:grid;place-items:center;color:#667;font-size:14px;text-align:center;padding:8px}
+.pics figcaption{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:rgba(20,24,28,.7);color:#fff;padding:1px 6px;border-radius:4px}
+.pics img.res{cursor:zoom-in}
+.body{padding:12px;display:grid;gap:8px;flex:1;align-content:start}
+.skuline{display:flex;gap:8px;align-items:flex-start}
+.sku{font-weight:700;font-size:16px;overflow-wrap:anywhere;flex:1}
+.skuline button{font-size:13px;min-height:30px;padding:2px 10px}
+.meta{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;color:#fff;background:var(--mut);margin-right:6px}
+.st.pronto{background:var(--ok)}.st.erro{background:var(--red)}.st.rev{background:var(--amber)}
+.st.processando{background:var(--brand)}
+.err{color:var(--red);font-size:14px;background:var(--red-soft);padding:6px 8px;border-radius:6px}
+.link{display:flex;gap:6px}
+.link input{font-size:13px;min-height:36px}
+.link button{min-height:36px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.acts button,.acts a{font-size:13px;min-height:34px;padding:4px 10px}
+.acts .ok{border-color:var(--amber);color:var(--amber);font-weight:600}
+.empty{color:var(--mut);text-align:center;padding:36px 10px;grid-column:1/-1}
+
+/* import + diagnosis */
+.imp{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
+.imp b{display:block}.imp .t{flex:1 1 240px}.imp .t span{color:var(--mut);font-size:14px}
+.imp input[type=number]{width:6em;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:4px 8px}
+.imp label{font-size:14px;color:var(--mut)}
+#impname{font-size:14px;color:var(--brand-ink);font-weight:600}
+#diag{display:none}#diag.show{display:block}
+.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{text-align:left;border-radius:var(--r);padding:12px 14px;min-height:0;display:grid;gap:2px;border:1px solid var(--line)}
+.tile b{font-size:28px;line-height:1.1}.tile span{font-size:14px;font-weight:600}.tile small{font-size:12px;color:var(--mut)}
+.tile[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}
+.tile.none b{color:var(--ok)}.tile.square b{color:#3b6fb6}.tile.resolution b{color:var(--mut)}.tile.margin_tight b,.tile.margin_wide b,.tile.center b{color:var(--amber)}.tile.background b{color:var(--red)}
+.dnext{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:15px}
+.dnext .sp{flex:1}
+.ck{display:flex;flex-wrap:wrap;gap:4px}
+.ck span{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.ck i{font-style:normal;font-weight:700;margin-right:3px}
+.ck .y{color:var(--ok)}.ck .n{color:var(--red);border-color:var(--red);font-weight:600}.ck .u{color:var(--mut)}.ck .w{color:var(--amber);border-color:var(--amber)}
+.dline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lvl{font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;display:inline-block}
+.lvl.none{background:var(--ok-soft);color:var(--ok)}.lvl.light{background:var(--amber-soft);color:var(--amber)}.lvl.full{background:var(--red-soft);color:var(--red)}
+.tipw{position:relative;display:inline-block}
+.tipb{min-height:24px;width:24px;height:24px;padding:0;border-radius:50%;font:700 13px/1 Georgia,serif;font-style:italic;color:var(--brand-ink);border:1.5px solid var(--brand);background:var(--card)}
+.tip{display:none;position:absolute;z-index:30;top:calc(100% + 8px);left:-120px;width:min(360px,86vw);background:var(--ink);color:var(--bg);font-size:13.5px;line-height:1.45;padding:12px 14px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 .tipw:hover .tip,.tipw:focus-within .tip,.tipw.open .tip{display:block}
-.nt{font-size:14px;margin:2px 0;overflow-wrap:anywhere}.nt b{font-weight:600}
-.gr .notes{width:100%;font-size:14px}
-.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:10px;color:#fff;background:var(--mut);margin:4px 6px 4px 0}
-.st.pronto{background:var(--teal)}.st.erro{background:var(--red)}.st.rev{background:var(--amber)}
-.link{display:flex;gap:6px;margin:8px 0}
-.link input{flex:1;font-size:14px}
-.acts{display:flex;flex-wrap:wrap;gap:6px}
-.acts select,.acts button{font-size:14px;min-height:40px}
-.err{color:var(--red);font-size:14px}
-dialog{border:0;padding:0;background:transparent;max-width:min(94vw,900px)}
-dialog::backdrop{background:rgba(0,0,0,.8)}
-dialog img{width:100%;background:#fff;border-radius:8px;display:block}
-#mark{background:var(--card);color:var(--ink);border-radius:12px;padding:16px;max-width:min(96vw,760px)}
-#mark::backdrop{background:rgba(0,0,0,.75)}
-#mark h2{font-size:19px;margin:0 0 4px}
-#mark p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.tip h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.tip ul,.tip ol{margin:0 0 10px;padding-left:18px}.tip li{margin:2px 0}
+.tip .tn{color:#ff8fa3}.tip .ty{color:#7fd6dd}.tip .tw{color:#ffc266}.tip .tu{opacity:.7}
+.tip p{margin:0;font-weight:600}
+.st.analisado{background:#3b6fb6}.st.baixar{background:var(--mut)}
+.more{grid-column:1/-1;justify-self:center}
+
+/* toast */
+.enh{display:grid;gap:4px;padding:8px;border-radius:8px;border:1px dashed var(--line)}
+.enh.on{border-style:solid;border-color:#6b4fbf;background:light-dark(#f2eefc,#221c33)}
+.enh .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.enh.on .lbl{color:#6b4fbf}
+.enh .row{display:flex;flex-wrap:wrap;gap:6px}
+.enh button{min-height:34px;font-size:13px}
+.url{display:grid;gap:4px;padding:8px;border-radius:8px;background:var(--soft)}
+.url .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.url .row{display:flex;gap:6px;align-items:center}
+.url input{font-size:13px;min-height:34px}
+.url button{min-height:34px;font-size:13px;white-space:nowrap}
+button.gen{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;max-width:min(92vw,640px);box-shadow:0 8px 30px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.bad{background:var(--red);color:#fff}
+
+/* dialogs */
+dialog{border:0;border-radius:var(--r);background:var(--card);color:var(--ink);padding:18px;max-width:min(96vw,980px)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin-bottom:6px}
+dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp figure{margin:0}.cmp img{width:100%;background:#fff;border-radius:8px;border:1px solid var(--line);display:block}
+.cmp figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+@media(max-width:640px){.cmp{grid-template-columns:1fr}}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:flex-end}
 #stage{position:relative;touch-action:none;user-select:none;cursor:crosshair;display:inline-block;max-width:100%}
-#stage img{display:block;max-width:100%;max-height:62vh;border-radius:6px;cursor:crosshair}
+#stage img{display:block;max-width:100%;max-height:62vh;border-radius:6px}
 #rect{position:absolute;border:3px solid #ff2d55;background:rgba(255,45,85,.12);pointer-events:none;display:none}
-#mark .acts{margin-top:12px}
-.empty{color:var(--mut);text-align:center;padding:30px}
-button.danger{border-color:var(--red);color:var(--red)}
-#clr button.danger{background:var(--red);color:#fff;font-weight:600}
-#clr{background:var(--card);color:var(--ink);border-radius:12px;padding:18px;max-width:min(94vw,520px)}
-#clr::backdrop{background:rgba(0,0,0,.6)}
-#clr h2{font-size:19px;margin:0 0 6px}#clr p{margin:0 0 12px;color:var(--mut);font-size:15px}
+#clr{max-width:min(94vw,520px)}
+#clr button.danger{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
-#clr .acts{margin-top:16px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#ai{display:none;border-color:var(--brand)}#ai.show{display:block}
+#ai h2{margin:0 0 6px;font-size:17px}#ai p{margin:4px 0;color:var(--mut)}#ai .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+#ai .bad{color:var(--red)}#ai .mline{font-variant-numeric:tabular-nums;font-size:14px}
 </style>
 </head>
 <body>
+<header><div class="top">
+  <div class="logo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Crect x='14' y='14' width='36' height='36' rx='4' fill='%23fff'/%3E%3Cpath d='M22 42l7-9 5 6 4-5 6 8z' fill='%232563eb'/%3E%3Ccircle cx='38' cy='24' r='3.5' fill='%232563eb'/%3E%3C/svg%3E" alt=""><div>E-Commerce Image Treatment<small>Any product photo, ready for the store: 1100 × 1100, clean white background</small></div></div>
+  <nav class="sumbar" id="sumbar" aria-label="Batch summary">
+    <button type="button" data-f="fila" aria-pressed="false" title="Show images waiting to be processed"><b id="s-fila">0</b>in queue</button><i class="sep">·</i>
+    <button type="button" data-f="pronto" aria-pressed="false" title="Show processed images"><b id="s-pronto">0</b>ready</button><i class="sep">·</i>
+    <button type="button" data-f="attn" aria-pressed="false" title="Show errors and images marked to review"><b id="s-attn">0</b>need attention</button>
+  </nav>
+</div></header>
+
 <main>
-<h1>Product images 1100×1100</h1>
-<p class="sub">Upload photos or paste links. Each image is processed only once and gets a permanent link with a white background, the product centered, and a margin.</p>
-
-<form class="panel" id="form">
-  <div class="rule full"><b>Each row is one image.</b> Fill in the <b>SKU_NAME</b> and <b>a link</b> or <b>attach the photo</b>. You can paste several spreadsheet rows at once into any column. <b>Instructions</b> is optional, for special cases: say what to keep or remove, e.g. <i>keep only the bed, remove the dog</i>. Only Photoroom AI uses it.</div>
-  <div class="full grid" id="grid" role="table" aria-label="Images for the queue">
-    <div class="gh" role="row"><span>#</span><span>SKU_NAME <em>required</em></span><span>LINK or PHOTO <em>one of them</em></span><span>Instructions <em>optional</em> <span class="tipw"><button type="button" class="tipb" aria-label="What is Instructions?" aria-describedby="tipins">i</button><span role="tooltip" id="tipins" class="tip"><b>Instructions (optional)</b><br>Use it only when the photo has more than the product. Say what to <b>keep</b> and what to <b>remove</b>, in English or Portuguese.<br><br><b>Examples</b><br>• keep only the bed, remove the dog<br>• manter só a cama e tirar o cachorro<br>• sem o tapete<br><br>Write "only" or ask to remove something to leave out the main subject (e.g. the dog).<br><br><b>Only Photoroom AI uses it.</b> The local AI ignores it. Changes outside the SOP (colors, labels, editing the product) are not done. Leave it empty for normal photos.</span></span></span><span>Status</span><span></span></div>
-    <div id="rows"></div>
+<section class="card" id="ai" aria-live="polite" aria-labelledby="aih"></section>
+<section class="card" aria-labelledby="h1">
+  <h2 id="h1"><span class="step">1</span>Add images</h2>
+  <p class="hint">Each row is one image: its <b>SKU_NAME</b> and a <b>link</b> or <b>photo</b>. You can also paste several spreadsheet rows at once into any column.</p>
+  <div id="drop" role="button" tabindex="0" aria-label="Choose photos"><b>Drop photos here or click to choose</b><span>Several at once. Each photo becomes a row, with the SKU_NAME taken from the file name.</span></div>
+  <div class="imp">
+    <div class="t"><b>Import a spreadsheet (CSV)</b><span>A SKU_NAME column and a link column. In Excel or Sheets: File → Download / Save as → CSV.</span> <span id="impname"></span></div>
+    <button type="button" id="impfile">Choose CSV…</button>
+    <label>First <input type="number" id="implimit" value="100" min="0" step="10" aria-label="How many rows to import (0 = all)"> rows</label>
+    <button type="button" id="impcheck" disabled>Check only</button>
+    <button type="button" id="impgo" disabled>Check and process</button>
+    <input type="file" id="csv" accept=".csv,.txt,text/csv" hidden>
   </div>
-  <div class="full addrow"><button type="button" id="add">+ Add row</button><span id="tally" role="status"></span></div>
+  <div class="or">or fill in the rows</div>
+  <form id="form">
+    <div id="grid" role="table" aria-label="Images for the queue">
+      <div class="gh" role="row"><span>#</span><span>SKU_NAME <em>required</em></span><span>LINK or PHOTO <em>one of them</em></span><span>Status</span><span></span></div>
+      <div id="rows"></div>
+    </div>
+    <div class="foot">
+      <button type="button" id="add">+ Add row</button>
+      <span id="tally" role="status"></span>
+      <span class="guessnote" id="guessnote">Yellow SKU_NAME came from the file name: check it.</span>
+      <span class="sp"></span>
+      <button type="button" class="ghost" id="clearrows">Clear rows</button>
+      <button type="button" id="gocheck" title="Only find out what each image needs. Nothing is processed yet.">Check only</button>
+      <button class="pri" type="submit" id="go">Process</button>
+    </div>
+  </form>
   <input type="file" id="files" accept="image/*" hidden>
-  <div class="row2">
-    <label for="method">Method</label>
-    <select id="method"></select>
-    <button class="pri" type="submit" id="go">Process</button>
-    <span id="msg" role="status"></span>
-  </div>
-</form>
+  <input type="file" id="many" accept="image/*" multiple hidden>
+</section>
 
-<div class="bar">
-  <button class="chip" data-f="all" aria-pressed="true">All</button>
-  <button class="chip" data-f="rev" aria-pressed="false">To review</button>
-  <button class="chip" data-f="fila" aria-pressed="false">Queued</button>
-  <button class="chip" data-f="erro" aria-pressed="false">With errors</button>
-  <span class="sp" id="count"></span>
-  <button id="copyall" type="button">Copy finished links</button>
-  <a href="api/export.csv"><button type="button">Download spreadsheet (CSV)</button></a>
-  <button id="clear" type="button" class="danger">Clear history</button>
-</div>
-<div id="list"></div>
+<section class="card" id="diag" aria-labelledby="h2d">
+  <h2 id="h2d"><span class="step">2</span>Diagnosis: what each image needs</h2>
+  <p class="hint">Common marketplace main-image criteria, checked before any AI runs. <b>Basic standard:</b> square canvas, white background, centred. <b>Higher standard:</b> resolution, margin all around. Each image is counted in the group of its <b>main problem</b> and can fail more than one check: the ⓘ on each image shows all of them and what will be done. Only the red group needs the AI. Click a group to see its images.</p>
+  <div class="tiles">
+    <button class="tile none" data-f="none" aria-pressed="false"><b id="t-none">0</b><span>Already OK</span><small>passed every check</small></button>
+    <button class="tile background" data-f="background" aria-pressed="false"><b id="t-background">0</b><span>Background</span><small>needs the AI cutout</small></button>
+    <button class="tile margin_tight" data-f="margin_tight" aria-pressed="false"><b id="t-margin_tight">0</b><span>Margin too tight</span><small>product touches the edge</small></button>
+    <button class="tile margin_wide" data-f="margin_wide" aria-pressed="false"><b id="t-margin_wide">0</b><span>Margin too wide</span><small>product too small</small></button>
+    <button class="tile center" data-f="center" aria-pressed="false"><b id="t-center">0</b><span>Off centre</span><small>shifted to one side</small></button>
+    <button class="tile square" data-f="square" aria-pressed="false"><b id="t-square">0</b><span>Not square</span><small>put on a 1:1 canvas</small></button>
+    <button class="tile resolution" data-f="resolution" aria-pressed="false"><b id="t-resolution">0</b><span>Low resolution</span><small>only problem; needs a bigger photo</small></button>
+  </div>
+  <div class="dnext" id="dnext"></div>
+</section>
+
+<section class="card" id="prog" aria-live="polite" aria-labelledby="h2p">
+  <h2 id="h2p"><span id="ptitle">Processing</span></h2>
+  <div class="pbar"><i id="pfill"></i></div>
+  <div class="pline" id="pline"></div>
+</section>
+
+<section class="card" aria-labelledby="h3">
+  <div class="bar">
+    <h2 id="h3" style="margin-right:8px"><span class="step">3</span>Images</h2>
+    <button class="chip" data-f="all" aria-pressed="true">All<span id="c-all">0</span></button>
+    <button class="chip" data-f="analisado" aria-pressed="false">Checked, not processed<span id="c-analisado">0</span></button>
+    <button class="chip" data-f="pronto" aria-pressed="false">Done<span id="c-pronto">0</span></button>
+    <button class="chip" data-f="rev" aria-pressed="false">To review<span id="c-rev">0</span></button>
+    <button class="chip" data-f="fila" aria-pressed="false">In queue<span id="c-fila">0</span></button>
+    <button class="chip" data-f="erro" aria-pressed="false">Errors<span id="c-erro">0</span></button>
+    <span class="sp"></span>
+    <div class="tools">
+      <button id="copyall" type="button">Copy all links</button>
+      <a class="btn" href="api/export.csv">Download CSV</a>
+      <button id="clear" type="button" class="danger">Clear history</button>
+    </div>
+  </div>
+  <div id="list"></div>
+</section>
 </main>
-<dialog id="dlg"><img id="dimg" alt="Enlarged result"></dialog>
-<dialog id="clr">
-  <h2>Clear the whole history?</h2>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg" aria-labelledby="dlgt">
+  <h2 id="dlgt">Before and after</h2>
+  <div class="cmp"><figure><img id="dorig" alt="Before"><figcaption id="cap1">Original</figcaption></figure><figure><img id="dimg" alt="Result 1100×1100"><figcaption id="cap2">Result 1100×1100</figcaption></figure></div>
+  <div class="dacts"><a class="btn" id="ddown" download>Download image</a><button type="button" id="dclose">Close</button></div>
+</dialog>
+<dialog id="clr" aria-labelledby="clrt">
+  <h2 id="clrt">Clear the whole history?</h2>
   <p>This removes every image from the list, along with its original photo. Images still queued or processing stay. This cannot be undone.</p>
   <label class="chk"><input type="checkbox" id="clrimg"> Also delete the final images. <b>Their links stop working</b>, including links already in a spreadsheet.</label>
-  <div class="acts"><button class="danger" type="button" id="clrgo">Clear history</button><button type="button" id="clrcancel">Cancel</button></div>
+  <div class="dacts"><button type="button" id="clrcancel">Cancel</button><button class="danger" type="button" id="clrgo">Clear history</button></div>
 </dialog>
-<dialog id="mark">
-  <h2>Mark the product</h2>
+<dialog id="mark" aria-labelledby="markt">
+  <h2 id="markt">Mark the product</h2>
   <p>Drag a rectangle around the whole product, including anything sitting on it. Only what is inside goes into the cutout.</p>
   <div id="stage"><img id="mimg" alt="Original photo" draggable="false"><div id="rect"></div></div>
-  <div class="acts"><button class="pri" type="button" id="mgo" disabled>Cut out what I marked</button><button type="button" id="mcancel">Cancel</button></div>
+  <div class="dacts"><button type="button" id="mcancel">Cancel</button><button class="pri" type="button" id="mgo" disabled>Cut out what I marked</button></div>
 </dialog>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PATHS={fundo_branco:"white background: margin only",quadro_inteiro:"product fills the photo",ia_local:"local AI",ia_local_moldura:"AI inside a frame",ia_api:"Photoroom AI",ia_api_moldura:"Photoroom AI in a frame",ia_api_layout:"Photoroom AI + Photoroom layout",transparente:"transparent PNG",caixa:"marked product",texto:"guided by SKU_NAME",texto_moldura:"SKU_NAME in a frame",gemini:"Gemini + SKU_NAME",sem_recorte:"no cutout",sem_ia:"no AI"};
-const OLD={caixa:"Product marked by hand",auto_texto:"Guided by SKU_NAME (switched off)",texto:"Guided by SKU_NAME (switched off)",ia_local:"Local AI (forced)",sem_recorte:"No cutout",sem_ia:"No AI",auto_gemini:"Gemini",gemini:"Gemini"};
-const ST={fila:"queued",processando:"processing…",pronto:"done",erro:"error"};
-let methods={},jobs=[],filter="all",timer=null;
+const PATHS={fundo_branco:"already on white: margin only",quadro_inteiro:"product fills the photo",ia_local:"local AI",ia_local_moldura:"local AI inside a frame",transparente:"transparent PNG",caixa:"marked by hand",nada_encontrado:"nothing found"};
+const ST={baixar:"downloading",fila:"queued",processando:"processing",pronto:"done",erro:"error",analisado:"checked"};
+const FIX={none:"Already OK",background:"Background",margin_tight:"Margin too tight",margin_wide:"Margin too wide",center:"Off centre",square:"Not square",resolution:"Low resolution"};
+const LVL={none:"No treatment",light:"Light treatment (no AI)",full:"Full treatment (AI)"};
+const CK=[["square","Square"],["background","White background"],["center","Centred"],["resolution","Resolution"],["margin_tight","Margin not too tight"],["margin_wide","Margin not too wide"]];
+function diagHtml(d,done){
+  if(!d||!d.level)return "";
+  const st=k=>{const c=d[k]||{};return c.ok===true?"y":c.ok===null||c.ok===undefined?"u":(c.warn||(k==="resolution"))?"w":"n"};
+  const ic={y:"✓",n:"✗",u:"–",w:"⚠"};
+  const checks=CK.filter(([k])=>d[k]);
+  const failed=checks.filter(([k])=>st(k)==="n"||st(k)==="w"),total=checks.filter(([k])=>st(k)!=="u").length;
+  const li=([k,l])=>`<li class="t${st(k)}">${ic[st(k)]} <b>${l}</b>: ${esc(d[k].info)}</li>`;
+  const part=std=>checks.filter(([k])=>(d[k].std||"basic")===std).sort((a,b)=>"nuwy".indexOf(st(a[0]))-"nuwy".indexOf(st(b[0])));
+  const sd=d.standards||{};
+  const tip=`<h4>Basic standard ${sd.basic===true?"✓ passed":sd.basic===false?"✗ failed":""}</h4><ul>${part("basic").map(li).join("")}</ul>`+
+    `<h4>Higher standard ${sd.higher===true?"✓ passed":sd.higher===false?"✗ failed":""}</h4><ul>${part("higher").map(li).join("")}</ul>`+
+    (d.plan&&d.plan.length?`<h4>${done?"What was done":"What will be done"}</h4><ol>${d.plan.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`:"")+
+    `<p>${failed.length?`Failed ${failed.length} of ${total} checks: ${esc(LVL[d.level])}.`:"Passed every check: nothing to fix."}</p>`+
+    (d.manual?`<p class="tu" style="font-weight:400;margin-top:8px">${esc(d.manual)}</p>`:"");
+  return `<div class="dline"><span class="lvl ${esc(d.level)}">${esc(LVL[d.level])}</span><span class="meta">${failed.length?`${failed.length} of ${total} checks failed`:"all checks passed"}</span>
+    <span class="tipw"><button type="button" class="tipb" aria-label="What the system understood about this image">i</button><span class="tip" role="tooltip">${tip}</span></span></div>
+    <div class="ck">${checks.map(([k,l])=>`<span class="${st(k)}" title="${esc(d[k].info)}"><i>${ic[st(k)]}</i>${l}</span>`).join("")}</div>`;
+}
+let sum={status:{},actions:{},review:0,total:0},shown=120;
+let cfg={},jobs=[],filter="all",timer=null,batch=null;
 
 async function api(path,opt){const r=await fetch(path,opt);if(!r.ok){let d=r.statusText;try{d=(await r.json()).detail||d}catch{}throw new Error(d)}return r.json()}
+let tt=null;
+function toast(msg,bad){const t=$("#toast");t.textContent=msg;t.className="show"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>t.className="",bad?6000:3500)}
+const fmt=s=>s<60?`${Math.max(1,Math.round(s))} s`:`${Math.floor(s/60)} min ${String(Math.round(s%60)).padStart(2,"0")} s`;
 
+
+// --- local AI models: first-run download with progress
+let models=[],mtimer=null,mwas=false;
+const MB=b=>Math.round(b/1048576);
+async function checkModels(){
+  try{models=await api("api/models")}catch{return}
+  const busy=models.filter(m=>m.state==="downloading"||m.state==="checking");
+  const main=models.find(m=>m.key==="birefnet-general")||{};
+  const show=busy.length||models.some(m=>m.state==="error")||main.state==="missing";
+  const box=$("#ai");box.classList.toggle("show",!!show);
+  if(mwas&&!busy.length&&!models.some(m=>m.state==="error"))toast("Local AI ready");
+  mwas=!!busy.length;
+  clearTimeout(mtimer);mtimer=busy.length?setTimeout(checkModels,1000):null;
+  if(!show){box.innerHTML="";return}
+  let h="";
+  if(busy.length){
+    const m=busy[0],pct=m.total?Math.min(100,m.done/m.total*100):0,left=m.speed?(m.total-m.done)/m.speed:0;
+    h=`<h2 id="aih">Preparing the local AI: ${esc(m.label)}</h2>
+      <p>Only the first time. Keep this window open; photos already in the queue wait and then go on by themselves.</p>
+      <div class="pbar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="mline">${m.state==="checking"?"Checking the downloaded file…":`${MB(m.done)} of ${MB(m.total)} MB (${pct.toFixed(0)}%)`+(m.speed?` · ${(m.speed/1048576).toFixed(1)} MB/s · about ${esc(fmt(left))} left`:"")}</div>`;
+  }else{
+    const err=models.find(m=>m.state==="error");
+    h=`<h2 id="aih">${err?"The AI download failed":"The local AI is not on this computer yet"}</h2>`+
+      (err?`<p class="bad">${esc(err.label)}: ${esc(err.error||"")}</p><div class="row"><button type="button" class="pri" data-m="${esc(err.key)}">Try again</button></div>`
+      :`<p>It downloads by itself (${main.size_mb} MB, only once) on the first photo that needs the AI. Photos already on a white background do not need it.</p>
+        <div class="row"><button type="button" class="pri" data-m="birefnet-general">Download now</button></div>`);
+  }
+  box.innerHTML=h;
+}
+$("#ai").addEventListener("click",async e=>{const b=e.target.closest("button[data-m]");if(!b)return;
+  b.disabled=true;try{await api(`api/models/${b.dataset.m}/download`,{method:"POST"});mwas=true}catch(x){toast(x.message,true)}checkModels()});
 async function init(){
-  const c=await api("api/config");methods=c.methods;
-  let saved=null;try{saved=localStorage.getItem("method")}catch{}
-  $("#method").innerHTML=Object.entries(methods).map(([k,v])=>`<option value="${esc(k)}"${k===saved?" selected":""}>${esc(v)}</option>`).join("");
+  try{cfg=await api("api/config")}catch(e){toast(e.message,true)}
+  checkModels();
   load();
 }
 
 async function load(){
-  try{jobs=await api("api/jobs")}catch(e){$("#msg").textContent=e.message;return}
-  render();
+  try{[sum,jobs]=await Promise.all([api("api/summary"),api(`api/jobs?filter=${encodeURIComponent(filter)}&limit=${shown}`)])}catch(e){toast(e.message,true);return}
+  render();progress();diagnosis();
+  if(pending()&&!mtimer)checkModels();  // the worker may have started a model download
   clearTimeout(timer);
-  if(jobs.some(j=>j.status==="fila"||j.status==="processando"))timer=setTimeout(load,2000);
+  if(pending())timer=setTimeout(load,2000);
+  else if(batch){batch=null;api("api/config").then(c=>{cfg=c}).catch(()=>{})}
+}
+const S=k=>sum.status[k]||0;
+const pending=()=>S("baixar")+S("fila")+S("processando");
+const finished=()=>S("pronto")+S("erro")+S("analisado");
+
+// --- diagnosis tiles: counts for the whole history
+function diagnosis(){
+  const a=sum.actions||{},tot=Object.values(a).reduce((x,y)=>x+y,0);
+  $("#diag").classList.toggle("show",tot>0);
+  for(const k in FIX)$("#t-"+k).textContent=a[k]||0;
+  document.querySelectorAll(".tile").forEach(t=>t.setAttribute("aria-pressed",t.dataset.f===filter));
+  const waiting=S("analisado");
+  if(!waiting){$("#dnext").innerHTML=pending()?`<span>Checking… ${S("baixar")} left to download and check.</span>`:"";return}
+  // how many of the checked ones need a fix: ask the server through the filters it knows
+  const w=sum.waiting||{},fix=waiting-(w.none||0),per=cfg.avg_ai_seconds||25;
+  $("#dnext").innerHTML=`<span><b>${waiting}</b> checked and waiting: `+(fix?`<b>${fix}</b> need a fix, `+(sum.waiting_ai?`<b>${sum.waiting_ai}</b> of them with AI (about ${esc(fmt(sum.waiting_ai*per))}); the rest take seconds.`:`none with AI: it takes seconds.`)+``:`all already meet the SOP. Process them only if you need their links.`)+`</span><span class="sp"></span>
+    ${fix?`<button type="button" data-p="needs_fix" class="pri" style="font-size:15px;min-height:42px">Process the ${fix} that need a fix</button>`:""}
+    <button type="button" data-p="all">Process all ${waiting}</button>`;
+}
+$("#dnext").addEventListener("click",async e=>{const b=e.target.closest("button[data-p]");if(!b)return;
+  const fd=new FormData();fd.append("which",b.dataset.p);
+  try{const r=await api("api/process-checked",{method:"POST",body:fd});toast(`${r.queued} image(s) sent to processing.`);load()}catch(err){toast(err.message,true)}});
+document.querySelectorAll("#sumbar button").forEach(t=>t.addEventListener("click",()=>{setFilter(filter===t.dataset.f?"all":t.dataset.f);$("#h3").scrollIntoView({behavior:"smooth",block:"start"})}));
+document.querySelectorAll(".tile").forEach(t=>t.addEventListener("click",()=>setFilter(filter===t.dataset.f?"all":t.dataset.f)));
+
+// --- progress of the current queue (whole history counts)
+function progress(){
+  const left=pending();
+  if(!left&&!batch){$("#prog").classList.remove("show");return}
+  if(!batch)batch={base:finished()};
+  const done=Math.max(0,finished()-batch.base),total=done+left,per=cfg.avg_ai_seconds||25;
+  const cur=jobs.find(j=>j.status==="processando");
+  $("#prog").classList.add("show");
+  $("#pfill").style.width=(total?done/total*100:0)+"%";
+  if(left){
+    $("#ptitle").innerHTML=`<span class="spin" aria-hidden="true"></span>Working: ${done} of ${total}`;
+    $("#pline").innerHTML=`<span>Downloading / checking: <b>${S("baixar")}</b></span><span>Waiting to process: <b>${S("fila")}</b></span>`+
+      (cur?`<span>Now: <b>${esc(cur.sku||cur.source)}</b></span>`:"")+
+      (S("fila")+S("processando")?`<span>At most <b>${esc(fmt((S("fila")+S("processando"))*per))}</b> left (images without AI are much faster)</span>`:"");
+  }else{
+    $("#ptitle").textContent=`Finished: ${done} image(s)`;
+    $("#pline").innerHTML=`<span><b>${S("pronto")}</b> done in total</span>`+(S("analisado")?`<span><b>${S("analisado")}</b> checked, not processed</span>`:"")+(sum.review?`<span><b>${sum.review}</b> to review</span>`:"")+(S("erro")?`<span style="color:var(--red)"><b>${S("erro")}</b> with errors</span>`:"");
+  }
 }
 
+// --- results
 function render(){
-  const n=s=>jobs.filter(j=>j.status===s).length;
-  const rev=jobs.filter(j=>j.review&&j.status==="pronto").length;
-  $("#count").textContent=`${n("pronto")} done · ${n("fila")+n("processando")} queued · ${rev} to review · ${n("erro")} with errors`;
-  const vis=jobs.filter(j=>filter==="all"||(filter==="rev"?j.review&&j.status==="pronto":filter==="fila"?(j.status==="fila"||j.status==="processando"):j.status===filter));
-  if(!vis.length){$("#list").innerHTML=`<p class="empty">${jobs.length?"Nothing in this filter.":"No images yet. Upload photos or paste links above."}</p>`;return}
-  const opts=Object.entries(methods).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("");
+  $("#c-all").textContent=sum.total||0;$("#c-analisado").textContent=S("analisado");$("#c-pronto").textContent=S("pronto");
+  const SB={fila:pending(),pronto:S("pronto"),attn:S("erro")+(sum.review||0)};
+  for(const[k,v]of Object.entries(SB)){const el=$("#s-"+k);el.textContent=v;el.parentElement.classList.toggle("zero",!v);el.parentElement.setAttribute("aria-pressed",filter===k)}
+  $('#sumbar [data-f="attn"]').classList.toggle("hot",SB.attn>0);
+  $("#c-rev").textContent=sum.review||0;$("#c-fila").textContent=pending();$("#c-erro").textContent=S("erro");
+  document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filter));
+  const vis=jobs;
+  if(!vis.length){$("#list").innerHTML=`<p class="empty">${sum.total?"Nothing in this filter.":"No images yet. Add photos, links or a spreadsheet above."}</p>`;return}
+  const totalHere=filter==="all"?sum.total:filter==="rev"?sum.review:filter==="attn"?S("erro")+(sum.review||0):filter==="fila"?pending():(filter in FIX)?(sum.actions[filter]||0):S(filter);
   $("#list").innerHTML=vis.map(j=>{
-    const ready=j.status==="pronto";
-    const name=j.source.length>90?"…"+j.source.slice(-90):j.source;
-    return `<div class="job" data-id="${esc(j.id)}">
-      <div><img src="api/jobs/${esc(j.id)}/original" alt="Original" loading="lazy"><div class="cap">Original</div></div>
-      <div>${ready?`<img class="res" src="${esc(j.link)}" alt="Result" loading="lazy">`:`<div class="ph">${esc(ST[j.status])}</div>`}<div class="cap">Result</div></div>
-      <div class="info">
-        <div class="sku">${esc(j.sku||"no SKU_NAME")}<button type="button" data-a="sku">Edit</button></div>
-        ${j.notes?`<div class="nt"><b>Instructions:</b> ${esc(j.notes)}</div>`:""}
-        <div class="src" title="${esc(j.source)}">${esc(name)}</div>
-        <span class="st ${esc(j.status)}">${esc(ST[j.status]||j.status)}</span>${ready&&j.review?`<span class="st rev">review</span>`:""}
-        <span class="cap">${esc(methods[j.method]||OLD[j.method]||j.method)}${ready?` · ${esc(PATHS[j.path]||j.path)} · ${esc(String(j.seconds))} s`:""}</span>
+    const ready=j.status==="pronto",review=ready&&j.review;
+    const name=j.source.length>70?"…"+j.source.slice(-70):j.source;
+    const ph=j.status==="processando"?`<span><span class="spin" aria-hidden="true"></span>processing…</span>`:j.status==="analisado"?`<span>Checked.<br>Not processed yet.</span>`:esc(ST[j.status]||j.status);
+    const d=j.diag;
+    const ck=diagHtml(d,ready);
+    return `<article class="job${review?" rev":""}${j.status==="erro"?" erro":""}" data-id="${esc(j.id)}">
+      <div class="pics">
+        <figure>${j.status==="baixar"?`<div class="ph"><span><span class="spin" aria-hidden="true"></span>downloading…</span></div>`:!j.has_original?`<div class="ph">no photo</div>`:`<img src="api/jobs/${esc(j.id)}/original" alt="Original" loading="lazy">`}<figcaption>Original</figcaption></figure>
+        <figure>${ready?`<img class="res" src="${esc(j.link)}" alt="Result" loading="lazy" title="Click to enlarge">`:`<div class="ph">${ph}</div>`}<figcaption>1100×1100</figcaption></figure>
+      </div>
+      <div class="body">
+        <div class="skuline"><div class="sku">${esc(j.sku||"no SKU_NAME")}</div><button type="button" data-a="sku">Edit</button></div>
+        <div><span class="st ${esc(j.status)}">${esc(ST[j.status]||j.status)}</span>${review?`<span class="st rev">review</span>`:""}<span class="meta">${ready?`${esc(PATHS[j.path]||j.path)} · ${esc(String(j.seconds))} s`:""}</span></div>
+        ${ck}
+        <div class="meta" title="${esc(j.source)}">${esc(name)}</div>
         ${j.error?`<div class="err">${esc(j.error)}</div>`:""}
-        ${ready?`<div class="link"><input type="text" readonly value="${esc(j.link)}" aria-label="Permanent link"><button type="button" data-a="copy">Copy</button></div>`:""}
-        <div class="acts">
-          <select aria-label="Reprocess with">${opts}</select><button type="button" data-a="redo">Reprocess</button>
-          <button type="button" data-a="mark">Mark the product</button>
-          ${ready&&j.review?`<button type="button" data-a="ok">Looks good</button>`:""}
-          <button type="button" data-a="del">Remove from list</button>
-        </div>
-      </div></div>`}).join("");
+        ${ready?enhHtml(j)+urlHtml(j):""}
+      </div>
+      <div class="acts">
+        ${review?`<button type="button" class="ok" data-a="ok">Looks good</button>`:""}
+        ${ready?`<a class="btn" href="${esc(j.link)}" download target="_blank" rel="noopener">Download</a>`:""}
+        <button type="button" data-a="redo"${j.status==="analisado"?' class="ok"':""}>${j.status==="analisado"?"Process":"Reprocess"}</button>
+        ${j.has_original?`<button type="button" data-a="mark">Mark the product</button>`:""}
+        <button type="button" class="ghost" data-a="del">Remove</button>
+      </div></article>`}).join("")+(vis.length<totalHere?`<button type="button" class="more" id="more">Show more (${vis.length} of ${totalHere})</button>`:"");
 }
+$("#list").addEventListener("click",e=>{if(e.target.id==="more"){shown+=120;load()}},true);
+function setFilter(f){filter=f;shown=120;load()}
 
+function enhHtml(j){
+  const low=j.diag&&j.diag.resolution&&j.diag.resolution.ok===false;
+  if(j.enhanced==="1")return `<div class="enh on"><span class="lbl">✦ Resolution enhanced with AI</span>
+    <span class="meta">Check small text: the AI can invent letters.</span>
+    <div class="row">${j.prev_link?`<button type="button" data-a="cmp">Compare before / after</button>`:""}<button type="button" data-a="unenh">Undo</button></div></div>`;
+  if(!low)return "";
+  return `<div class="enh"><span class="lbl">Low resolution</span><span class="meta">Optional AI upscaler: sharper logos and big text, but it may invent small letters. Compare and undo anytime.</span>
+    <div class="row"><button type="button" class="gen" data-a="enh">Enhance resolution (AI)</button></div></div>`;
+}
+function urlHtml(j){
+  return `<div class="url"><span class="lbl">Link</span>
+    <div class="row"><input type="text" readonly value="${esc(j.link)}" aria-label="Link"><button type="button" data-a="copy">Copy</button></div></div>`;
+}
 $("#list").addEventListener("click",async e=>{
   const b=e.target.closest("button,img.res");if(!b)return;
-  const card=b.closest(".job"),id=card.dataset.id;
-  if(b.matches("img.res")){$("#dimg").src=b.src;$("#dlg").showModal();return}
+  const card=b.closest(".job");if(!card)return;const id=card.dataset.id,j=jobs.find(x=>x.id===id);
+  if(b.matches("img.res")){$("#dlgt").textContent="Before and after";$("#cap1").textContent="Original";$("#cap2").textContent="Result 1100×1100";$("#dorig").src=`api/jobs/${id}/original`;$("#dimg").src=b.src;$("#ddown").href=b.src;$("#dlg").showModal();return}
   try{
-    if(b.dataset.a==="copy"){await navigator.clipboard.writeText(card.querySelector(".link input").value);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)}
-    if(b.dataset.a==="redo"){const fd=new FormData();fd.append("method",card.querySelector(".acts select").value);await api(`api/jobs/${id}/reprocess`,{method:"POST",body:fd});load()}
+    if(b.dataset.a==="enh"){b.disabled=true;await api(`api/jobs/${id}/enhance`,{method:"POST"});toast("Enhancing with AI… the first time it downloads a 5 MB model.");load();return}
+    if(b.dataset.a==="unenh"){await api(`api/jobs/${id}/unenhance`,{method:"POST"});toast("Back to the simple enlargement.");load();return}
+    if(b.dataset.a==="cmp"){$("#dlgt").textContent="Simple enlargement vs. AI enhanced";$("#cap1").textContent="Simple enlargement";$("#cap2").textContent="AI enhanced: check small text";
+      $("#dorig").src=j.prev_link;$("#dimg").src=j.link;$("#ddown").href=j.link;$("#dlg").showModal();return}
+    if(b.dataset.a==="copy"){await navigator.clipboard.writeText(b.closest(".row").querySelector("input").value);b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1500)}
+    if(b.dataset.a==="redo"){await api(`api/jobs/${id}/reprocess`,{method:"POST",body:new FormData()});toast("Back in the queue.");load()}
     if(b.dataset.a==="mark"){openMark(id);return}
-    if(b.dataset.a==="sku"){const j=jobs.find(x=>x.id===id);const box=card.querySelector(".sku");
-      card.querySelector(".nt")?.remove();
-      box.innerHTML=`<input type="text" value="${esc(j.sku||"")}" aria-label="SKU_NAME" style="width:min(100%,420px)"><input type="text" class="ntin" value="${esc(j.notes||"")}" placeholder="Instructions (optional)" aria-label="Instructions (optional)" maxlength="300" style="width:min(100%,420px);margin-top:6px;font-weight:400"> <button type="button" data-a="skusave">Save</button><div class="cap" style="font-weight:400">Saving changes the record. To apply new instructions, click Reprocess.</div>`;box.querySelector("input").focus();return}
-    if(b.dataset.a==="skusave"){const fd=new FormData();fd.append("sku",card.querySelector(".sku input").value);fd.append("notes",card.querySelector(".sku .ntin").value);await api(`api/jobs/${id}/sku`,{method:"POST",body:fd});load();return}
+    if(b.dataset.a==="sku"){const box=card.querySelector(".skuline");
+      box.innerHTML=`<input type="text" value="${esc(j.sku||"")}" aria-label="SKU_NAME" maxlength="150"><button type="button" data-a="skusave">Save</button>`;
+      const inp=box.querySelector("input");inp.focus();inp.select();
+      inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")box.querySelector("button").click();if(ev.key==="Escape")render()});return}
+    if(b.dataset.a==="skusave"){const fd=new FormData();fd.append("sku",card.querySelector(".skuline input").value);await api(`api/jobs/${id}/sku`,{method:"POST",body:fd});toast("SKU_NAME saved. A link already made keeps its file name.");load();return}
     if(b.dataset.a==="ok"){await api(`api/jobs/${id}/ok`,{method:"POST"});load()}
-    if(b.dataset.a==="del"){await api(`api/jobs/${id}`,{method:"DELETE"});load()}
-  }catch(err){$("#msg").textContent=err.message}
+    if(b.dataset.a==="del"){await api(`api/jobs/${id}`,{method:"DELETE"});toast("Removed from the list. Its link keeps working.");load()}
+  }catch(err){toast(err.message,true)}
 });
-$("#dlg").addEventListener("click",()=>$("#dlg").close());
+$("#dclose").addEventListener("click",()=>$("#dlg").close());
+$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()});
+
+// --- tooltip: tap to open on touch screens, Esc or tap elsewhere to close
+document.addEventListener("click",e=>{const w=e.target.closest(".tipw");document.querySelectorAll(".tipw.open").forEach(x=>{if(x!==w)x.classList.remove("open")});if(e.target.closest(".tipb"))w.classList.toggle("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".tipw.open").forEach(x=>x.classList.remove("open"))});
 
 // --- draw a rectangle around the product
 let markId=null,box=null,start=null;
@@ -240,41 +529,40 @@ $("#stage").addEventListener("pointerup",e=>{if(start)draw(start,pos(e));start=n
 $("#mcancel").addEventListener("click",()=>$("#mark").close());
 $("#mgo").addEventListener("click",async()=>{
   if(!box)return;const fd=new FormData();fd.append("method","caixa");fd.append("box",box.map(v=>v.toFixed(4)).join(","));
-  try{await api(`api/jobs/${markId}/reprocess`,{method:"POST",body:fd});$("#mark").close();load()}catch(err){$("#msg").textContent=err.message}
+  try{await api(`api/jobs/${markId}/reprocess`,{method:"POST",body:fd});$("#mark").close();toast("Cutting out what you marked…");load()}catch(err){toast(err.message,true)}
 });
 
-document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{filter=c.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));render()}));
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>setFilter(c.dataset.f)));
 
 $("#copyall").addEventListener("click",async()=>{
-  const links=jobs.filter(j=>j.status==="pronto").slice().reverse().map(j=>j.link).join("\n");
-  try{await navigator.clipboard.writeText(links);$("#msg").textContent="Links copied."}catch{$("#msg").textContent="Could not copy."}
+  let ready;try{ready=(await api("api/jobs?filter=pronto&limit=1000")).reverse()}catch(e){toast(e.message,true);return}
+  if(!ready.length){toast("No finished images yet.");return}
+  const lines=ready.map(j=>`${j.sku||""}\t${j.link}`).join("\n");
+  try{await navigator.clipboard.writeText(lines);toast(`${ready.length} link(s) copied as SKU_NAME + link.`)}catch{toast("Could not copy.",true)}
 });
-
-// --- tooltip: tap to open on touch screens, Esc or tap elsewhere to close
-document.addEventListener("click",e=>{const w=e.target.closest(".tipw");document.querySelectorAll(".tipw.open").forEach(x=>{if(x!==w)x.classList.remove("open")});if(e.target.closest(".tipb"))w.classList.toggle("open")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".tipw.open").forEach(x=>x.classList.remove("open"));document.activeElement?.closest?.(".tipw")&&document.activeElement.blur()}});
 
 // --- clear history, after a confirmation
 $("#clear").addEventListener("click",()=>{$("#clrimg").checked=false;$("#clr").showModal();$("#clrcancel").focus()});
 $("#clrcancel").addEventListener("click",()=>$("#clr").close());
 $("#clrgo").addEventListener("click",async()=>{
   const fd=new FormData();fd.append("delete_images",$("#clrimg").checked?"1":"0");
-  try{const r=await api("api/clear",{method:"POST",body:fd});$("#clr").close();
-    $("#msg").textContent=`History cleared: ${r.removed} image(s) removed`+(r.images_deleted?`, ${r.images_deleted} final image(s) deleted`:"")+(r.kept_in_queue?`. ${r.kept_in_queue} still in the queue.`:".");load()}
-  catch(err){$("#clr").close();$("#msg").textContent=err.message}
+  try{const r=await api("api/clear",{method:"POST",body:fd});$("#clr").close();batch=null;
+    toast(`History cleared: ${r.removed} image(s) removed`+(r.images_deleted?`, ${r.images_deleted} final image(s) deleted`:"")+(r.kept_in_queue?`. ${r.kept_in_queue} still in the queue.`:"."));load()}
+  catch(err){$("#clr").close();toast(err.message,true)}
 });
 
 // --- queue rows: SKU_NAME && (link || photo)
 let rows=[], seq=0;
-const blank=()=>({id:++seq,sku:"",url:"",notes:"",file:null,thumb:null});
+const blank=()=>({id:++seq,sku:"",url:"",file:null,thumb:null,guess:false});
 const isUrl=u=>/^https?:\/\/\S+$/i.test(u);
+const nameToSku=n=>n.replace(/\.[a-z0-9]{2,5}$/i,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
 const state=r=>{
   const sku=r.sku.trim(),src=r.file||r.url.trim();
   if(!sku&&!src)return["vz","empty"];
   if(!sku)return["no","SKU_NAME missing"];
   if(!src)return["no","link or photo missing"];
   if(!r.file&&!isUrl(r.url.trim()))return["no","invalid link"];
-  return["ok","complete"];
+  return["ok","ready"];
 };
 function ensureBlank(){if(!rows.length||state(rows[rows.length-1])[0]!=="vz")rows.push(blank())}
 function rowHtml(r,i){
@@ -283,17 +571,18 @@ function rowHtml(r,i){
     ?`<div class="chipf"><img src="${r.thumb}" alt=""><span title="${esc(r.file.name)}">${esc(r.file.name)}</span><button type="button" data-a="unfile">Change</button></div>`
     :`<input type="text" data-f="url" value="${esc(r.url)}" placeholder="https://... (or attach the photo)" aria-label="Link for row ${i+1}" spellcheck="false"><button type="button" class="att" data-a="file">Attach photo</button>`;
   return `<div class="gr" role="row" data-id="${r.id}"><span class="n">${i+1}</span>
-    <input class="sku" type="text" data-f="sku" value="${esc(r.sku)}" placeholder="E.g.: Square pet bed 60x60" aria-label="SKU_NAME for row ${i+1}" maxlength="150">
+    <input class="sku${r.guess?" guess":""}" type="text" data-f="sku" value="${esc(r.sku)}" placeholder="E.g.: Square pet bed 60x60" aria-label="SKU_NAME for row ${i+1}" maxlength="150">
     <div class="src2">${src}</div>
-    <input class="notes" type="text" data-f="notes" value="${esc(r.notes)}" placeholder="E.g.: keep only the bed, remove the dog" title="Optional. What to keep or remove when the photo has more than the product. Only Photoroom AI uses it." aria-label="Instructions for row ${i+1} (optional)" maxlength="300">
     <span class="stt ${k}">${t}</span>
     <button type="button" class="del" data-a="del" aria-label="Remove row ${i+1}">×</button></div>`;
 }
 function renderRows(){ensureBlank();$("#rows").innerHTML=rows.map(rowHtml).join("");tally()}
 function tally(){
   const st=rows.map(r=>state(r)[0]),ok=st.filter(x=>x==="ok").length,no=st.filter(x=>x==="no").length;
-  $("#tally").innerHTML=`<b>${ok}</b> complete`+(no?` · <b style="color:var(--red)">${no}</b> incomplete`:"");
-  $("#go").disabled=!ok||no>0;
+  $("#tally").innerHTML=`<b>${ok}</b> ready`+(no?` · <b style="color:var(--red)">${no}</b> incomplete`:"");
+  $("#go").disabled=$("#gocheck").disabled=!ok||no>0;
+  $("#go").textContent=ok>1?`Process ${ok} images`:"Process";
+  $("#guessnote").classList.toggle("show",rows.some(r=>r.guess));
 }
 const rowOf=el=>rows.find(r=>r.id===+el.closest(".gr").dataset.id);
 function refreshRow(el){ // update status without re-rendering (keeps focus)
@@ -302,7 +591,7 @@ function refreshRow(el){ // update status without re-rendering (keeps focus)
   if(rows[rows.length-1]===r&&k!=="vz"){rows.push(blank());$("#rows").insertAdjacentHTML("beforeend",rowHtml(rows[rows.length-1],rows.length-1))}
   tally();
 }
-$("#rows").addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;rowOf(e.target)[f]=e.target.value;refreshRow(e.target)});
+$("#rows").addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;const r=rowOf(e.target);r[f]=e.target.value;if(f==="sku"){r.guess=false;e.target.classList.remove("guess")}refreshRow(e.target)});
 // paste several lines from a spreadsheet: fill this row and the ones below
 $("#rows").addEventListener("paste",e=>{
   const f=e.target.dataset.f;if(!f)return;
@@ -313,8 +602,8 @@ $("#rows").addEventListener("paste",e=>{
   txt.replace(/\r/g,"").split("\n").filter((l,i,a)=>l.trim()||i<a.length-1).forEach((line,k)=>{
     while(rows.length<=start+k)rows.push(blank());
     const r=rows[start+k],cells=line.split("\t").map(c=>c.trim());
-    if(cells.length>1){const u=cells.find(isUrl);if(u){r.url=u;r.file=null}const t=cells.filter(c=>c!==u&&c);if(t[0])r.sku=t[0];if(t.length>1)r.notes=t.slice(1).join(" ")}
-    else r[f]=cells[0];
+    if(cells.length>1){const u=cells.find(isUrl);if(u){r.url=u;r.file=null}const t=cells.filter(c=>c!==u&&c);if(t[0]){r.sku=t[0];r.guess=false}}
+    else{r[f]=cells[0];if(f==="sku")r.guess=false}
   });
   renderRows();
 });
@@ -325,35 +614,66 @@ $("#rows").addEventListener("click",e=>{
   if(b.dataset.a==="unfile"){r.file=null;r.thumb=null;renderRows()}
   if(b.dataset.a==="del"){rows=rows.filter(x=>x!==r);renderRows()}
 });
-const attach=(r,f)=>{r.file=f;r.thumb=URL.createObjectURL(f);r.url=""};
+const attach=(r,f)=>{r.file=f;r.thumb=URL.createObjectURL(f);r.url="";if(!r.sku.trim()){r.sku=nameToSku(f.name);r.guess=true}};
+function addMany(fs){
+  fs=[...fs].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;
+  fs.forEach(f=>{const empty=rows.find(x=>state(x)[0]==="vz"&&!x.file);const t=empty||blank();if(!empty)rows.push(t);attach(t,f)});
+  renderRows();toast(`${fs.length} photo(s) added. Check the SKU_NAME of each one.`);
+}
 $("#files").addEventListener("change",e=>{const f=e.target.files[0];if(f&&fileTarget){attach(fileTarget,f);renderRows()}e.target.value=""});
+$("#many").addEventListener("change",e=>{addMany(e.target.files);e.target.value=""});
+const drop=$("#drop");
+drop.addEventListener("click",()=>$("#many").click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#many").click()}});
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");addMany(e.dataTransfer.files)});
 // drop photos on a row (one) or anywhere on the list (one new row each)
 $("#grid").addEventListener("dragover",e=>{e.preventDefault();document.querySelectorAll(".gr.drag").forEach(x=>x.classList.remove("drag"));e.target.closest(".gr")?.classList.add("drag")});
 $("#grid").addEventListener("dragleave",e=>{e.target.closest?.(".gr")?.classList.remove("drag")});
 $("#grid").addEventListener("drop",e=>{
-  e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;
-  const g=e.target.closest(".gr");let r=g?rowOf(g):null;
-  fs.forEach((f,k)=>{if(k===0&&r&&!r.file&&!r.url.trim()){attach(r,f);return}
-    const empty=rows.find(x=>state(x)[0]==="vz"&&!x.file);const t=empty||blank();if(!empty)rows.push(t);attach(t,f)});
-  renderRows();
+  e.preventDefault();document.querySelectorAll(".gr.drag").forEach(x=>x.classList.remove("drag"));
+  const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;
+  const g=e.target.closest(".gr"),r=g?rowOf(g):null;
+  if(r&&!r.file&&!r.url.trim()){attach(r,fs.shift())}
+  if(fs.length)addMany(fs);else renderRows();
 });
+// keep the browser from opening a photo dropped outside the drop areas
+window.addEventListener("dragover",e=>e.preventDefault());window.addEventListener("drop",e=>e.preventDefault());
 $("#add").addEventListener("click",()=>{rows.push(blank());renderRows();$("#rows .gr:last-child .sku").focus()});
-$("#method").addEventListener("change",e=>{try{localStorage.setItem("method",e.target.value)}catch{}});
+$("#clearrows").addEventListener("click",()=>{rows=[];renderRows()});
 
-$("#form").addEventListener("submit",async e=>{
-  e.preventDefault();
+$("#gocheck").addEventListener("click",()=>send("check"));
+$("#form").addEventListener("submit",e=>{e.preventDefault();send("process")});
+async function send(mode){
   const bad=rows.filter(r=>state(r)[0]==="no");
-  if(bad.length){document.querySelectorAll(".gr").forEach(g=>g.classList.toggle("bad",state(rowOf(g))[0]==="no"));$("#msg").textContent="Complete the marked rows.";return}
+  if(bad.length){document.querySelectorAll(".gr").forEach(g=>g.classList.toggle("bad",state(rowOf(g))[0]==="no"));toast("Complete the marked rows.",true);return}
   const ok=rows.filter(r=>state(r)[0]==="ok");if(!ok.length)return;
   const fd=new FormData(),files=[];
-  const items=ok.map(r=>r.file?(files.push(r.file),{file:files.length-1,sku:r.sku.trim(),notes:r.notes.trim()}):{url:r.url.trim(),sku:r.sku.trim(),notes:r.notes.trim()});
-  fd.append("method",$("#method").value);fd.append("items",JSON.stringify(items));files.forEach(f=>fd.append("files",f));
-  $("#go").disabled=true;$("#msg").textContent="Sending…";
+  const items=ok.map(r=>r.file?(files.push(r.file),{file:files.length-1,sku:r.sku.trim()}):{url:r.url.trim(),sku:r.sku.trim()});
+  fd.append("items",JSON.stringify(items));fd.append("mode",mode);files.forEach(f=>fd.append("files",f));
+  $("#go").disabled=true;$("#gocheck").disabled=true;$("#go").textContent="Sending…";
   try{const r=await api("api/jobs",{method:"POST",body:fd});
-    $("#msg").textContent=`${r.ids.length} image(s) queued.`+(r.errors.length?" Errors: "+r.errors.join(" | "):"");
+    if(r.errors.length)toast(`${r.ids.length} image(s) queued. Errors: `+r.errors.join(" | "),true);else toast(`${r.ids.length} image(s) queued.`);
     rows=[];renderRows();load();
-  }catch(err){$("#msg").textContent=err.message;tally()}
-});
+  }catch(err){toast(err.message,true);tally()}
+}
+// --- import a CSV spreadsheet
+let csvFile=null;
+$("#impfile").addEventListener("click",()=>$("#csv").click());
+$("#csv").addEventListener("change",async e=>{csvFile=e.target.files[0]||null;e.target.value="";
+  if(!csvFile)return;const n=(await csvFile.text()).split(/\r?\n/).filter(l=>l.trim()).length-1;
+  $("#impname").textContent=`${csvFile.name}: ${n} row(s)`;$("#impcheck").disabled=$("#impgo").disabled=false});
+async function importCsv(mode){
+  if(!csvFile)return;const fd=new FormData();fd.append("file",csvFile);fd.append("mode",mode);fd.append("limit",$("#implimit").value||"0");
+  $("#impcheck").disabled=$("#impgo").disabled=true;
+  try{const r=await api("api/import",{method:"POST",body:fd});
+    toast(`${r.added} image(s) added`+(r.error_count?`. ${r.error_count} row(s) skipped: ${r.errors.slice(0,3).join(" | ")}`:"."),r.error_count>0);
+    csvFile=null;$("#impname").textContent="";load()}
+  catch(err){toast(err.message,true);$("#impcheck").disabled=$("#impgo").disabled=false}
+}
+$("#impcheck").addEventListener("click",()=>importCsv("check"));
+$("#impgo").addEventListener("click",()=>importCsv("process"));
 renderRows();
 init();
 }

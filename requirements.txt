@@ -1,11 +1,9 @@
 fastapi
 uvicorn[standard]
 python-multipart
-rembg[cpu]>=2.0.91
+rembg[cpu]==2.0.94
 onnxruntime
 pillow
 numpy
 scipy
 requests
-boto3
-tokenizers

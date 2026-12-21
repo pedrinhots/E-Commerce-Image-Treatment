@@ -1,5 +1,6 @@
 @echo off
-REM Double-click to start on Windows. Always runs from this folder.
+REM E-Commerce Image Treatment (local AI only). Double-click to start on Windows.
+title E-Commerce Image Treatment
 cd /d "%~dp0"
 if "%PORT%"=="" set PORT=7560
 if not exist .venv\Scripts\python.exe (

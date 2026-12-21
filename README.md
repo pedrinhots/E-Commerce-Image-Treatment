@@ -1,87 +1,103 @@
 # E-Commerce Image Treatment
 
-This app turns product photos into e-commerce main images: 1100×1100 px, pure white background, product centered with a 50 px margin. Each image is processed **only once** and becomes a file with a permanent link. There is no quota that can take the links down.
-
-Background removal runs locally for free (BiRefNet) or through the paid Photoroom API (bring your own key).
+Turn any product photo into a store-ready main image: **1100×1100 px, pure white background, product centred with a 50 px margin**. Everything runs on your own computer with free, local AI models. No cloud, no API keys, no cost per photo, and no quota that can take your links down.
 
 ![Before and after: a detergent bottle photographed in a kitchen sink becomes a 1100×1100 image on a pure white background](docs/before-after.jpg)
 
-*Processed with the free local AI (BiRefNet), in about 20 seconds.*
+*Processed with the local AI (BiRefNet) in about 20 seconds.*
 
-## How the automatic mode works
+## Features
 
-1. **Transparent PNG:** uses the cutout already in the file.
-2. **Photo already on a white background:** only trims the margin and fits it. No AI, under 1 s, and white parts of the product are not erased.
-3. **Any other background (dark, gray, gradient, photo inside a frame):** the AI cuts out the product.
-4. **Product fills the whole photo (floor tile, fabric):** fits the whole photo.
+- **Diagnosis before any AI.** Each photo is checked against common marketplace main-image rules (square canvas, white background, centred, resolution, margins). Photos that are already fine are not touched, and the AI only runs when the background really needs it.
+- **Automatic background removal** with BiRefNet, running locally on the CPU.
+- **Mark the product:** draw a box around the product when the photo has more than one object, and SAM cuts out only what is inside.
+- **Enhance resolution (AI), optional:** a small upscaler for low-resolution photos, with a before/after comparison and Undo.
+- **Batch work:** drop photos, paste spreadsheet rows, or import a CSV with a `SKU_NAME` column and a link column. "Check only" mode shows the diagnosis first so you choose what to process.
+- **Links and export:** each finished image gets a link served by the app (`/i/<name>`). Copy all links as `SKU_NAME + link`, or download a CSV with the link and every check.
+- **First-run model download** with a progress bar on the screen.
 
-**Queue rule: SKU_NAME and (link or photo).** Each row on the screen is one image, with its SKU_NAME and a link or a photo attached on that row ("Attach photo" button, or drag the photo onto the row). The Status column shows what is missing, and the Process button only unlocks when no row is incomplete. You can paste several spreadsheet rows at once into either column, or both columns together. The SKU_NAME shows on the card (with an Edit button), goes into the CSV and into the final file name (`square-pet-bed-80edd2553a4b.jpg`).
+![The app screen: add images, diagnosis groups and the processed images](docs/screenshot.jpg)
 
-**Instructions (optional):** a third field on each row for special cases. Write what to keep or remove, e.g. `keep only the bed, remove the dog` or `sem o tapete`. Only Photoroom AI uses it: the words are translated with the same list as the SKU and sent as what to keep (`segmentation.prompt`) and what to remove (`segmentation.negativePrompt`). "Only" or anything to remove stops Photoroom from also keeping the main subject. Requests outside the SOP, like changing colors, are not supported. The field shows on the card (Edit changes it; click Reprocess to apply) and goes into the CSV.
+## Run it
 
-Doubtful results are flagged **review**. On the screen you can reprocess with the other method or click "Looks good".
-
-**Clear history** (button above the list) removes every image from the list, after a confirmation. Images still queued or processing stay. The final images and their links are kept unless you tick "Also delete the final images", which makes those links stop working.
-
-| Option on screen                        | When to use it                                                                                                                                                                                                                                                  |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local AI BiRefNet (free)                | Default for everything. About 20 s per photo that is not on a white background.                                                                                                                                                                                 |
-| Photoroom AI (paid)                     | Compare with the paid AI. Always listed; without a key it says "key missing". Create the key at https://app.photoroom.com/api-dashboard and paste it into `PHOTOROOM_API_KEY` in `keys.env`. Uses the SKU_NAME as text to point at the product (see below). |
-| Mark the product (button on each image) | Photos with more than one object, like a dog lying on the bed that is the product. Draw a rectangle around the product and everything inside goes into the cutout (local AI SAM, about 5 s).                                                                    |
-
-With both options, a photo already on a white background only gets its margin adjusted, with no AI and no Photoroom credit spent.
-
-**Switched-off methods:** the SKU_NAME-guided cutout (`textbox.py`), Gemini, "Forced local AI", "No cutout" and "No AI" are still in the code but do not show on screen. To turn one back on, add it back to `METHODS` in `main.py`.
-
-## Run it on your computer (free version)
-
-Requirements: Python 3.11 or newer (on Windows, tick "Add Python to PATH" when installing) and 16 GB of RAM (the local AI uses about 8 GB while it works).
+Requirements: Python 3.11 or newer (on Windows, tick "Add Python to PATH" when installing) and 16 GB of RAM (the background AI uses about 8 GB while it works).
 
 1. Download the code: `git clone` this repository, or on GitHub click **Code → Download ZIP** and unzip it.
 2. **Windows:** double-click `start.bat`.
-   **Mac/Linux:** in a terminal, `bash path/to/e-commerce-image-treatment/start.sh`.
-3. The first time it installs everything (a few minutes). After that it opens right away.
+   **Mac/Linux:** in a terminal, `bash path/to/E-Commerce-Image-Treatment/start.sh`.
+3. The first time it installs everything (a few minutes) and opens http://localhost:7560.
 
-If you prefer the terminal, the command must run **inside the folder that holds `main.py`**. Outside it you get the error `Could not import module "main"`:
+If you prefer the terminal, run it **inside the folder that holds `main.py`**:
 
 ```bash
-cd path/to/e-commerce-image-treatment
 python -m venv .venv
 # Windows: .venv\Scripts\activate    |    Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python -m uvicorn main:app --host 127.0.0.1 --port 7560
 ```
 
-Open http://localhost:7560 (`start.bat` opens the browser by itself). Do not use the `http://0.0.0.0:...` address the terminal shows when the server starts with `--host 0.0.0.0`: it does not open in the browser. The first image that needs AI downloads the BiRefNet model (about 900 MB) once.
+On the first photo that needs AI, the screen shows "Preparing the local AI" and downloads the models once (needs access to github.com). After that they are reused.
 
-With no settings, images are saved in the `dados/imagens` folder and the links work while the computer is on. For links that always work, set up Cloudflare R2 in `keys.env` (below). Images saved locally before the switch keep their old links.
+## How it works
 
-## Settings (keys.env file or environment variables)
+1. **Transparent PNG:** uses the cutout already in the file.
+2. **Photo already on white:** only trims and fits it. No AI, under 1 s.
+3. **Any other background:** BiRefNet cuts out the product.
+4. **Product fills the whole photo (tile, fabric):** fits the whole photo.
+5. **Mark the product** (button on each result): SAM cuts out what is inside your box.
 
-The easiest way is to copy `keys.env.example` to `keys.env` and fill it in.
+Every result is placed on a pure white 1100×1100 canvas, centred, with the product at most 1000 px on its long side.
 
-| Variable                                                                                            | What it does                                                                                                                                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | Save to Cloudflare R2. The link becomes `R2_PUBLIC_URL/name.jpg` and works even with the app off.                                                                                                                                                                                                            |
-| `PHOTOROOM_API_KEY`                                                                               | Unlocks the paid Photoroom AI method. A `sandbox_...` key is the free test mode (with a watermark).                                                                                                                                                                                                          |
-| `PHOTOROOM_USE_SKU`                                                                               | 1 (default): sends the SKU_NAME, translated to English ("Cama pet" becomes "pet bed"), as text so Photoroom cuts out that product (Plus plan, US$0.10/image). 0: only removes the background (Basic plan, US$0.02/image). If no SKU word is in the `textbox.py` list, it uses the normal background removal. |
-| `PHOTOROOM_KEEP_MAIN_SUBJECT`                                                                     | 1 (default): also keeps the main subject of the photo together with the SKU product.                                                                                                                                                                                                                           |
-| `PHOTOROOM_LAYOUT`                                                                                | `app` (default): Photoroom only cuts out the product and the app builds the 1100×1100 white image, same as the free method. `photoroom`: Photoroom returns the finished image (1100×1100, white, centered, 50 px margin) in the same call, to compare. Always the Plus price.                            |
-| `GEMINI_API_KEY`, `GEMINI_MODEL`                                                                | Unlocks the Gemini + SKU_NAME methods (switched off on screen).                                                                                                                                                                                                                                                |
-| `APP_PASSWORD`                                                                                    | Asks for a password to open the app (use it on a server on the internet). Image links stay public.                                                                                                                                                                                                             |
-| `PUBLIC_BASE_URL`                                                                                 | App address used in links when there is no R2 (without it, links use the address you opened in the browser).                                                                                                                                                                                                   |
-| `DATA_DIR`                                                                                        | Folder for the database and files (default `dados`).                                                                                                                                                                                                                                                         |
+### Diagnosis checklist
 
-### Create the R2 bucket
+| Standard | Check | Fails when | What is done |
+|---|---|---|---|
+| Basic | Square canvas | width ≠ height | square white canvas |
+| Basic | White background | less than 99.5 % of the border is pure white | AI cutout |
+| Basic | Centred | opposite margins differ more than `CENTER_TOL_PCT` (8 %) | centre |
+| Higher | Resolution | short side below `MIN_SIDE_PX` (700 px) | needs a bigger photo (or the optional upscaler) |
+| Higher | Margin not too tight | product closer than `MARGIN_MIN_PCT` (4 %) to an edge | add margin |
+| Higher | Margin not too wide | more than `MARGIN_MAX_PCT` (15 %) on the long side | enlarge the product |
 
-1. In the Cloudflare dashboard, open **R2** and create a bucket (e.g. `product-images`).
-2. In the bucket's **Settings**, turn on public access (an `r2.dev` domain or your own domain). Copy the public URL into `R2_PUBLIC_URL`.
-3. In **R2 > Manage API tokens**, create a token with read and write permission on that bucket. Copy the Access Key ID, the Secret Access Key and the Account ID.
+Each image is grouped by its main problem. The ⓘ on each card shows every check and what will be done.
+
+## AI models
+
+All models run on your computer (ONNX on the CPU) and download once on first use.
+
+| Model | Used for | Size |
+|---|---|---|
+| **BiRefNet** (`birefnet-general`, via [rembg](https://github.com/danielgatis/rembg)) | automatic background removal | ~930 MB |
+| **SAM ViT-B** (Segment Anything, via rembg) | Mark the product | ~360 MB |
+| **Real-ESRGAN General x4v3** (Qualcomm AI Hub ONNX export, BSD-3-Clause) | Enhance resolution, optional | ~5 MB |
+
+BiRefNet and SAM go to `~/.u2net`, Real-ESRGAN to `~/.modelos-imagens`.
+
+**About the upscaler:** it makes logos and big text sharper, but on very small photos it can invent small letters. That is why it never runs by itself: you click it per image, compare, and Undo if needed.
+
+## Links
+
+Finished images are saved in `dados/imagens` and served by the app at `/i/<name>`. A link keeps working while the app is running and the file is there. Each processing creates a new file name, so a link already handed out never changes under anyone. "Clear history" keeps the final images unless you tick the option to delete them.
+
+## Settings (optional)
+
+Copy `keys.env.example` to `keys.env` and change what you need. `keys.env` is ignored by git.
+
+| Variable | What it does |
+|---|---|
+| `APP_PASSWORD` | Asks for a password to open the app (for a server on the internet). Image links stay public. |
+| `PUBLIC_BASE_URL` | App address used in links (default: the address you opened in the browser). |
+| `DATA_DIR` | Folder for the database and images (default `dados`). |
+| `MARGIN_MIN_PCT`, `MARGIN_MAX_PCT`, `CENTER_TOL_PCT`, `MIN_SIDE_PX` | Diagnosis limits (see the checklist above). |
+| `DOWNLOADS_AT_ONCE` | How many links are downloaded and checked at the same time (default 4). |
+| `FRAME_CHECK` | `1` sends a photo inside a white frame to the AI (off by default). |
+| `PORT` | Port used by `start.bat` / `start.sh` (default 7560). |
 
 ## Files
 
-- `pipeline.py`: background removal (pluggable) and fitting into 1100×1100.
-- `main.py`: server, queue (one image at a time), API.
-- `storage.py`: local disk or R2.
+- `main.py`: server, queue (one AI image at a time), API.
+- `pipeline.py`: diagnosis, background removal and fitting into 1100×1100.
+- `models.py`: model status and first-run download.
+- `upscale.py`: optional AI upscaler.
+- `storage.py`: local image folder.
 - `static/index.html`: the screen.
-- Export: the "Download spreadsheet (CSV)" button produces `SKU_NAME, instructions, link, source, status, needs_review, method`, ready to paste into the delivery spreadsheet.

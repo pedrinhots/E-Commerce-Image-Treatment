@@ -1,11 +1,11 @@
 """Product image -> 1100x1100 pure-white e-commerce main image.
 
-Background removal is pluggable (see REMOVERS). Composition (trim, fit,
+Only local AI (BiRefNet, plus SAM for "Mark the product").
+Nothing is sent to a paid API. Composition (trim, fit,
 center, white canvas) is the same for every remover.
 """
 from __future__ import annotations
 
-import io
 import os
 import time
 from dataclasses import dataclass
@@ -15,6 +15,10 @@ from PIL import Image
 from scipy import ndimage
 
 CANVAS = 1100      # final size (px)
+# "Photo inside a white frame" (a dark studio card on white) sends the photo
+# to the AI. Off by default: on real catalogue photos it mostly caught
+# packaging that fills the frame, and the AI damaged it.
+FRAME_CHECK = os.environ.get("FRAME_CHECK", "0") == "1"
 SUBJECT = 1000     # max product box inside the canvas -> 50 px margin each side
 ALPHA_CUT = 20     # alpha below this counts as background when trimming
 
@@ -23,31 +27,6 @@ ALPHA_CUT = 20     # alpha below this counts as background when trimming
 # Each remover takes an RGB(A) PIL image and returns an RGBA image whose
 # alpha channel is the product mask.
 
-def remove_none(img: Image.Image) -> Image.Image:
-    """No AI: flood-fill the background colour from the image borders.
-
-    Works only when the background is close to a single flat colour.
-    """
-    rgb = np.asarray(img.convert("RGB")).astype(np.int16)
-    h, w, _ = rgb.shape
-    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
-    bg = np.median(border, axis=0)
-    dist = np.abs(rgb - bg).max(axis=2)
-    near_bg = dist < 18
-    labels, _ = ndimage.label(near_bg)
-    edge_labels = np.unique(np.concatenate(
-        [labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
-    edge_labels = edge_labels[edge_labels != 0]
-    background = np.isin(labels, edge_labels)
-    # soften the edge a little so it does not look cut with scissors
-    alpha = (~background).astype(np.float32)
-    alpha = ndimage.gaussian_filter(alpha, 0.8)
-    a = (alpha * 255).clip(0, 255).astype(np.uint8)
-    out = img.convert("RGBA")
-    out.putalpha(Image.fromarray(a))
-    return out
-
-
 _sessions: dict[str, object] = {}
 
 
@@ -55,6 +34,8 @@ def _rembg(model: str):
     def run(img: Image.Image) -> Image.Image:
         from rembg import new_session, remove
         if model not in _sessions:
+            import models
+            models.ensure(model)  # first use: download with progress on screen
             import onnxruntime as ort
             opts = ort.SessionOptions()
             # without this the CPU memory arena grows to ~14 GB on BiRefNet
@@ -77,6 +58,8 @@ def remove_box(img: Image.Image, box: tuple[float, float, float, float],
     """
     from rembg import new_session
     if "sam" not in _sessions:
+        import models
+        models.ensure("sam")
         import onnxruntime as ort
         opts = ort.SessionOptions()
         opts.enable_cpu_mem_arena = False
@@ -126,220 +109,8 @@ def remove_box(img: Image.Image, box: tuple[float, float, float, float],
     return out
 
 
-def _photoroom_error(r) -> str:
-    msgs = {401: "invalid key (check PHOTOROOM_API_KEY)",
-            402: "no credits left, or the plan does not include this feature",
-            403: "the key's plan does not include this feature (SKU text needs the Plus plan; set PHOTOROOM_USE_SKU=0 for the Basic plan)",
-            429: "limite de chamadas atingido (no modo teste: 100 por dia)"}
-    return "Photoroom: " + msgs.get(r.status_code, f"error {r.status_code}: {r.text[:150]}")
-
-
-def remove_api_photoroom(img: Image.Image, sku: str | None = None,
-                         notes: str | None = None) -> Image.Image:
-    """Paid AI: Photoroom (needs PHOTOROOM_API_KEY; a key starting with
-    "sandbox_" is the free test mode, results carry a watermark).
-
-    With a SKU_NAME and PHOTOROOM_USE_SKU=1 (default) it calls the Image
-    Editing API v2 with text-guided segmentation: the SKU is turned into
-    English ("Cama pet" -> "pet bed") and sent as segmentation.prompt, plus
-    keepSalientObject so the main subject stays too (dog on the bed).
-    The optional Instructions field ("keep only the bed, remove the dog")
-    adds what to keep to the prompt, what to remove to
-    segmentation.negativePrompt, and "only"/anything to remove turns off
-    keepSalientObject. Instructions always use v2/edit.
-    That is the Plus plan (US$0.10/img). PHOTOROOM_USE_SKU=0 uses the plain
-    Remove Background API (Basic plan, US$0.02/img) and ignores the SKU.
-
-    PHOTOROOM_LAYOUT=photoroom (opt-in, for comparison) asks Photoroom for the
-    finished SOP image in the same call: 1100x1100, white, centred, 50 px
-    padding (always v2/edit, so always the Plus price). Default "app": the
-    app does that layout itself, same as for the free method.
-    Lighting, shadow, beautify and upscale are never asked for: they change
-    the product, and the SOP wants it preserved.
-
-    remove.bg was the first choice, but its self-serve API shut down on
-    1 Dec 2026 (moving into Canva).
-    """
-    import requests
-    key = os.environ.get("PHOTOROOM_API_KEY", "").strip()
-    if not key:
-        raise RuntimeError("Photoroom: PHOTOROOM_API_KEY is missing")
-    buf = io.BytesIO()
-    img.convert("RGB").save(buf, "PNG")
-    data = buf.getvalue()
-    use_sku = os.environ.get("PHOTOROOM_USE_SKU", "1").strip() != "0"
-    prompt = None
-    if use_sku and sku:
-        from textbox import to_english
-        prompt = to_english(sku)
-        if prompt == "product":  # word not in the list: let Photoroom decide
-            prompt = None
-    keep, drop, only = [], [], False
-    if notes and notes.strip():
-        from textbox import parse_instructions
-        keep, drop, only = parse_instructions(notes)
-        if keep:
-            prompt = ", ".join(keep if only or not prompt else [prompt] + keep)
-        if drop and not prompt:
-            prompt = "product"  # the API needs a prompt next to negativePrompt
-    full = os.environ.get("PHOTOROOM_LAYOUT", "app").strip().lower() == "photoroom"
-    if prompt or full or drop:
-        form = {"export.format": "png"}  # lossless; the app saves the JPEG
-        if prompt:
-            form["segmentation.prompt"] = prompt
-            if os.environ.get("PHOTOROOM_KEEP_MAIN_SUBJECT", "1").strip() != "0" \
-                    and not only and not drop:
-                form["segmentation.mode"] = "keepSalientObject"
-        if drop:
-            form["segmentation.negativePrompt"] = ", ".join(drop)
-        if full:
-            form.update({"outputSize": f"{CANVAS}x{CANVAS}",
-                         "padding": str(round((CANVAS - SUBJECT) / 2 / CANVAS, 4)),
-                         "scaling": "fit", "background.color": "FFFFFF"})
-        else:
-            form["referenceBox"] = "originalImage"
-        r = requests.post(
-            "https://image-api.photoroom.com/v2/edit",
-            files={"imageFile": ("in.png", data, "image/png")},
-            data=form, headers={"x-api-key": key}, timeout=90,
-        )
-    else:
-        r = requests.post(
-            "https://sdk.photoroom.com/v1/segment",
-            files={"image_file": ("in.png", data, "image/png")},
-            headers={"x-api-key": key}, timeout=60,
-        )
-    if r.status_code != 200:
-        raise RuntimeError(_photoroom_error(r))
-    out = Image.open(io.BytesIO(r.content)).convert("RGBA")
-    if full:
-        out.info["final"] = True  # already the SOP image: do not compose again
-    return out
-
-
-def keep_whole(img: Image.Image) -> Image.Image:
-    """No cutting at all: fit the whole photo (paintings, tiles, fabrics)."""
-    out = img.convert("RGBA")
-    out.putalpha(255)
-    return out
-
-
-GEMINI_PROMPT = """This is a product photo for an e-commerce catalogue.
-The product being sold is: "{sku}" (the name may be in Spanish or Portuguese).
-Return the bounding box of the COMPLETE product: every part of it, including
-anything that is physically part of the product or its packaging. Do not box
-the background, the floor, a table or a stand that is not part of the product.
-If several separate units of the product are shown, box all of them together.
-Answer only JSON: {{"found": true or false, "box_2d": [ymin, xmin, ymax, xmax],
-"label": "short English name"}} with box_2d normalized to 0-1000."""
-
-
-def gemini_box(img: Image.Image, sku: str) -> tuple[list[float], str]:
-    """Ask Gemini where the product named `sku` is. Returns fractions
-    [x1, y1, x2, y2] (0-1) and the label Gemini gave.
-
-    Needs GEMINI_API_KEY (Google AI Studio). Model: GEMINI_MODEL.
-    """
-    import base64
-    import json as _json
-    import requests
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        raise RuntimeError("GEMINI_API_KEY is not set (see keys.env)")
-    if not sku:
-        raise ValueError("this method needs the SKU_NAME")
-    small = img.convert("RGB")
-    small.thumbnail((1024, 1024))  # enough for a box, fewer tokens
-    buf = io.BytesIO()
-    small.save(buf, "JPEG", quality=88)
-    model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-    body = {
-        "contents": [{"parts": [
-            {"inline_data": {"mime_type": "image/jpeg",
-                             "data": base64.b64encode(buf.getvalue()).decode()}},
-            {"text": GEMINI_PROMPT.format(sku=sku.replace('"', "'"))},
-        ]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
-    }
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-        json=body, timeout=90)
-    if r.status_code != 200:
-        try:
-            msg = r.json()["error"]["message"]
-        except Exception:
-            msg = r.text[:200]
-        raise RuntimeError(f"Gemini answered {r.status_code}: {msg[:200]}")
-    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-    data = _json.loads(text)
-    if isinstance(data, list):
-        data = data[0] if data else {}
-    if not data.get("found", True) or len(data.get("box_2d", [])) != 4:
-        raise ValueError(f"Gemini did not find '{sku}' in the photo")
-    ymin, xmin, ymax, xmax = [max(0.0, min(1000.0, float(v))) / 1000 for v in data["box_2d"]]
-    # small safety margin so SAM does not shave the edges
-    pad = 0.015
-    box = [max(0, xmin - pad), max(0, ymin - pad), min(1, xmax + pad), min(1, ymax + pad)]
-    if box[2] - box[0] < 0.02 or box[3] - box[1] < 0.02:
-        raise ValueError("Gemini box is too small")
-    return box, str(data.get("label", ""))
-
-
-def remove_gemini(img: Image.Image, sku: str) -> Image.Image:
-    """Gemini finds the product by its SKU_NAME, SAM cuts what is in the box."""
-    box, _ = gemini_box(img, sku)
-    return remove_box(img, box)
-
-
-def remove_text(img: Image.Image, sku: str) -> Image.Image:
-    """Free, local: SKU_NAME -> English phrase -> Grounding DINO box, then the
-    background-removal model (BiRefNet) runs only on that part of the photo.
-
-    Cropping to the product is what fixes multi-object photos: inside the
-    crop the product is the main object, so the model keeps it whole. (SAM
-    on a loose box was unreliable: it picked the rug or only the dark sides.)
-    Things resting on the product (a dog on a pet bed) are kept.
-    """
-    import textbox
-    if not sku:
-        raise ValueError("this method needs the SKU_NAME")
-    rgb = img.convert("RGB")
-    w, h = rgb.size
-    box, phrase, score = textbox.find_product(rgb, sku)
-    pad = 0.04
-    cb = (int(max(0, box[0] - pad) * w), int(max(0, box[1] - pad) * h),
-          int(min(1, box[2] + pad) * w), int(min(1, box[3] + pad) * h))
-    crop = rgb.crop(cb)
-    ca = np.asarray(REMOVERS["ia_local"](crop).getchannel("A")) > 127
-    if ca.mean() > 0.95:  # product fills its box (tile, fabric): keep the box
-        ca[:] = True
-    m = np.zeros((h, w), bool)
-    m[cb[1]:cb[3], cb[0]:cb[2]] = ca
-    # objects that stick out of the box but touch the product (dog's ears)
-    sal = np.asarray(REMOVERS["ia_local_leve"](rgb).getchannel("A")) > 127
-    lab, n = ndimage.label(sal)
-    for i in range(1, n + 1):
-        comp = lab == i
-        if (comp & m).sum() > 0.5 * comp.sum():
-            m |= comp
-    # no hole filling: frames and grilles have real holes
-    lab, n = ndimage.label(m)  # drop specks
-    if n:
-        sizes = ndimage.sum(m, lab, range(1, n + 1))
-        m = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 0.02 * sizes.max()])
-    a = ndimage.gaussian_filter(m.astype(np.float32), 0.8)
-    out = rgb.convert("RGBA")
-    out.putalpha(Image.fromarray((a * 255).clip(0, 255).astype(np.uint8)))
-    return out
-
-
 REMOVERS = {
-    "sem_ia": remove_none,
-    "sem_recorte": keep_whole,
-    "ia_local_leve": _rembg("u2net"),
     "ia_local": _rembg("birefnet-general"),
-    "ia_api": remove_api_photoroom,
 }
 
 
@@ -372,7 +143,7 @@ class Check:
 
     @property
     def needs_review(self) -> bool:
-        if self.path in ("fundo_branco", "quadro_inteiro", "transparente", "sem_recorte", "caixa"):
+        if self.path in ("fundo_branco", "quadro_inteiro", "transparente", "caixa"):
             return not (self.size_ok and self.corners_white)
         if self.path.endswith("_moldura"):
             return True  # photo inside a white margin: is it the product?
@@ -382,9 +153,17 @@ class Check:
 
 
 def border_is_white(img: Image.Image, level: int = 240, share: float = 0.92) -> bool:
+    """White background, also when the product runs off one or two edges
+    (a box or a pair of sandals cropped by the photo): then those sides are
+    not white, but the others are. A coloured background has no white side."""
     rgb = np.asarray(img.convert("RGB"))
-    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
-    return float((border.min(axis=1) >= level).mean()) >= share
+    sides = [rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]
+    white = [float((sd.min(axis=1) >= level).mean()) for sd in sides]
+    border = np.concatenate(sides)
+    overall = float((border.min(axis=1) >= level).mean())
+    if overall >= share:
+        return True
+    return overall >= 0.5 and sum(w >= 0.9 for w in white) >= 2
 
 
 def trim_white(img: Image.Image) -> Image.Image:
@@ -419,17 +198,11 @@ def full_frame(img: Image.Image) -> Image.Image:
     return out
 
 
-def run_remover(name: str, img: Image.Image, sku=None, notes=None) -> Image.Image:
-    if name == "gemini":
-        return remove_gemini(img, sku)
-    if name == "texto":
-        return remove_text(img, sku)
-    if name == "ia_api":
-        return remove_api_photoroom(img, sku, notes)
+def run_remover(name: str, img: Image.Image) -> Image.Image:
     return REMOVERS[name](img)
 
 
-def process(img: Image.Image, method: str, box=None, sku=None, notes=None) -> tuple[Image.Image, Check]:
+def process(img: Image.Image, method: str, box=None) -> tuple[Image.Image, Check]:
     """method: a REMOVERS key, or auto_<remover> for the smart pipeline:
 
     1. transparent PNG -> use its alpha
@@ -452,7 +225,7 @@ def process(img: Image.Image, method: str, box=None, sku=None, notes=None) -> tu
             box = cut.getchannel("A").getbbox()
             if not box:  # nothing found: keep the whole photo, ask a human
                 cut, path = full_frame(img), "nada_encontrado"
-            elif box:
+            elif box and FRAME_CHECK:
                 inner = img.convert("RGB").crop(box)
                 # a coloured card/photo sitting inside a white margin
                 r = np.asarray(inner)
@@ -464,21 +237,16 @@ def process(img: Image.Image, method: str, box=None, sku=None, notes=None) -> tu
                         framed = inner
         if framed is not None or path != "fundo_branco":
             src = framed if framed is not None else img
-            cut = run_remover(method[5:], src, sku, notes)
-            if cut.info.get("final"):
-                path = method[5:] + "_layout"
-            elif float((np.asarray(cut.getchannel("A")) > ALPHA_CUT).mean()) > 0.95:
+            cut = run_remover(method[5:], src)
+            if float((np.asarray(cut.getchannel("A")) > ALPHA_CUT).mean()) > 0.95:
                 cut, path = full_frame(src), "quadro_inteiro"
             else:
                 path = method[5:] + ("_moldura" if framed is not None else "")
     else:
-        cut = run_remover(method, img, sku, notes)
-    if cut.info.get("final"):
-        coverage, out = 0.5, cut.convert("RGB")  # only the white-corner check applies
-    else:
-        a = np.asarray(cut.getchannel("A"))
-        coverage = float((a > ALPHA_CUT).mean())
-        out = compose(cut)
+        cut = run_remover(method, img)
+    a = np.asarray(cut.getchannel("A"))
+    coverage = float((a > ALPHA_CUT).mean())
+    out = compose(cut)
     secs = time.perf_counter() - t
     px = np.asarray(out)
     corners = [px[0, 0], px[0, -1], px[-1, 0], px[-1, -1]]
@@ -489,3 +257,164 @@ def process(img: Image.Image, method: str, box=None, sku=None, notes=None) -> tu
         seconds=secs,
         path=path,
     )
+
+
+# ---------------------------------------------------------------- diagnosis
+# Checks follow a common marketplace main-image standard:
+#   basic standard  : square canvas, white background, centred
+#                     (sharpness is not automated yet)
+#   higher standard : resolution, margin all around
+# Limits can be changed in keys.env (percent of the image side).
+def _pct(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, default)) / 100
+    except ValueError:
+        return default / 100
+
+
+MARGIN_MIN = _pct("MARGIN_MIN_PCT", 4)     # closer than this to an edge: too tight
+MARGIN_MAX = _pct("MARGIN_MAX_PCT", 15)    # more than this on the long side: too wide
+CENTER_TOL = _pct("CENTER_TOL_PCT", 8)     # opposite margins may differ this much
+MIN_SIDE = int(os.environ.get("MIN_SIDE_PX", "700"))  # short side below this: low resolution
+WHITE_SHARE = 0.995                        # share of border pixels that must be pure white
+
+# order = priority of the "main problem" (the group on screen)
+CHECKS = ["background", "margin_tight", "margin_wide", "center", "square", "resolution"]
+LABELS = {"square": "Square canvas", "background": "White background", "center": "Centred",
+          "resolution": "Resolution", "margin_tight": "Margin not too tight",
+          "margin_wide": "Margin not too wide"}
+STANDARD = {"square": "basic", "background": "basic", "center": "basic",
+            "resolution": "higher", "margin_tight": "higher", "margin_wide": "higher"}
+STEPS = {
+    "ai": "remove the background with the local AI",
+    "clean": "turn the almost-white background into pure white",
+    "fit": "trim, set the 50 px margin and centre the product",
+    "margin_tight": "add white margin around the product",
+    "margin_wide": "enlarge the product to fill the frame",
+    "center": "centre the product",
+    "square": "put the photo on a square white canvas",
+    "resolution": "low resolution: enlarged normally and may look soft (needs a bigger photo, or try Enhance resolution (AI) after processing)",
+    "size": "save as 1100×1100 JPEG",
+}
+MANUAL = ("Not checked automatically (human review): sharpness, lighting, real product photo, "
+          "contents, prohibited items, logos (own or competitor), image vs. name mismatch.")
+
+
+def _estimate_content(rgb: np.ndarray) -> np.ndarray | None:
+    """Rough product mask on a plain coloured background (no AI): pixels far
+    from the border colour. None when the background is not plain."""
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]).astype(np.int16)
+    bg = np.median(border, axis=0)
+    if float((np.abs(border - bg).max(axis=1) < 30).mean()) < 0.85:
+        return None  # busy background (a room, a gradient): only the AI knows
+    m = np.abs(rgb.astype(np.int16) - bg).max(axis=2) >= 30
+    m = ndimage.binary_opening(m, iterations=1)
+    return m if m.mean() > 0.01 else None
+
+
+def diagnose(img: Image.Image) -> dict:
+    """Checklist of what a product photo needs, without any AI (~0.1 s).
+
+    Each check is {"ok": True/False/None, "info": str, "std": basic|higher};
+    None = cannot tell before the cutout. "plan" lists what processing will
+    do, "action" is the main problem (first failing check in CHECKS order, or
+    "none"), "level" is none | light (no AI) | full (AI).
+    """
+    w, h = img.size
+    res: dict = {}
+    res["square"] = {"ok": w == h, "info": f"{w}×{h} px" + ("" if w == h else f" (ratio {max(w, h) / min(w, h):.2f}:1)")}
+    small = img.copy()
+    small.thumbnail((600, 600))
+    content = None
+    estimated = needs_ai = clean = False
+    if small.mode in ("RGBA", "LA", "P") and np.asarray(small.convert("RGBA").getchannel("A")).min() < 250:
+        res["background"] = {"ok": False, "info": "transparent PNG: becomes pure white, no AI"}
+        content = np.asarray(small.convert("RGBA").getchannel("A")) > ALPHA_CUT
+    else:
+        rgb = np.asarray(small.convert("RGB"))
+        border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+        pure = float((border.min(axis=1) >= 250).mean())
+        if border_is_white(small):
+            cut = trim_white(small)
+            content = np.asarray(cut.getchannel("A")) > 0
+            if pure >= WHITE_SHARE:
+                res["background"] = {"ok": True, "info": "pure white"}
+            else:
+                sides = [rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]
+                touching = sum(float((sd.min(axis=1) >= 240).mean()) < 0.9 for sd in sides)
+                clean = not touching
+                res["background"] = {"ok": False, "info":
+                                     "white, but the product runs into the photo edge: fixed with margin, no AI" if touching
+                                     else f"almost white ({pure*100:.0f}% of the border is pure white): cleaned, no AI"}
+        else:
+            needs_ai = True
+            res["background"] = {"ok": False, "info": "not white (colour, scene or shadow): needs the AI cutout"}
+            content = _estimate_content(rgb)
+            estimated = content is not None
+    est = " (estimate)" if estimated else ""
+    if content is not None and content.any():
+        sh, sw = content.shape
+        ys, xs = np.where(content)
+        left, right = xs.min() / sw, 1 - (xs.max() + 1) / sw
+        top, bottom = ys.min() / sh, 1 - (ys.max() + 1) / sh
+        lo = min(left, right, top, bottom)
+        # the SOP margin is on the product's long side; the short side is free
+        wide_side = (np.ptp(xs) + 1) / sw >= (np.ptp(ys) + 1) / sh
+        long_margin = min(left, right) if wide_side else min(top, bottom)
+        edges = [n for n, v in (("top", top), ("bottom", bottom), ("left", left), ("right", right)) if v < MARGIN_MIN]
+        res["margin_tight"] = {"ok": not edges, "info":
+                               (f"too close to the {' and '.join(edges)} edge{'s' if len(edges) > 1 else ''} ({lo*100:.1f}%)" if edges
+                                else f"smallest margin {lo*100:.1f}%") + f"; minimum {MARGIN_MIN*100:g}%{est}"}
+        res["margin_wide"] = {"ok": bool(long_margin <= MARGIN_MAX), "info":
+                              (f"product too small: {long_margin*100:.0f}% margin" if long_margin > MARGIN_MAX
+                               else f"{long_margin*100:.1f}% on the long side") + f"; maximum {MARGIN_MAX*100:g}%{est}"}
+        off_x, off_y = abs(left - right), abs(top - bottom)
+        off = max(off_x, off_y)
+        where = ("left" if left < right else "right") if off_x >= off_y else ("up" if top < bottom else "down")
+        res["center"] = {"ok": bool(off <= CENTER_TOL),
+                         "info": ("centred" if off <= CENTER_TOL else f"shifted {where} by {off*100:.0f}%")
+                                 + f"; tolerance {CENTER_TOL*100:g}%{est}"}
+    else:
+        for k in ("margin_tight", "margin_wide", "center"):
+            res[k] = {"ok": None, "info": "known only after the AI cutout"}
+    short = min(w, h)
+    res["resolution"] = {"ok": short >= MIN_SIDE,
+                         "info": f"short side {short} px" + ("" if short >= MIN_SIDE else f", below {MIN_SIDE} px: will look soft at 1100")}
+    for k in res:
+        res[k]["std"] = STANDARD[k]
+        res[k]["label"] = LABELS[k]
+    failed = [k for k in CHECKS if res[k]["ok"] is False]
+    plan = []
+    if needs_ai:
+        plan = ["ai", "fit"]
+    else:
+        if clean:
+            plan.append("clean")
+        geo = [k for k in ("margin_tight", "margin_wide", "center") if k in failed]
+        if len(geo) > 1 or ("background" in failed and not clean):
+            plan.append("fit")
+        else:
+            plan += geo
+    if "square" in failed and not needs_ai and "fit" not in plan:
+        plan.append("square")
+    plan.append("size")
+    if "resolution" in failed:
+        plan.append("resolution")
+    basic = [k for k in failed if STANDARD[k] == "basic"]
+    higher = [k for k in failed if STANDARD[k] == "higher"]
+    res["failed"] = failed
+    res["plan"] = [STEPS[k] for k in plan]
+    # group on screen: "background" = needs the AI; a background fixed without
+    # AI (almost white, product on the edge) counts after the geometry checks
+    order = CHECKS if needs_ai else ["margin_tight", "margin_wide", "center", "square", "background", "resolution"]
+    res["action"] = next((k for k in order if k in failed), "none")
+    res["level"] = "full" if needs_ai else "light" if failed else "none"
+    res["fixable"] = not (failed == ["resolution"])
+    total = len([k for k in CHECKS if res[k]["ok"] is not None])
+    res["standards"] = {"basic": not basic, "higher": not basic and not higher}
+    res["summary"] = (f"failed {len(failed)} of {total} checks"
+                      + (f" (basic: {', '.join(LABELS[k] for k in basic)})" if basic else "")
+                      + (f" (higher: {', '.join(LABELS[k] for k in higher)})" if higher else "")
+                      + ": " + ("full treatment (AI)" if needs_ai else "light treatment, no AI" if failed else "nothing to fix"))
+    res["manual"] = MANUAL
+    return res
