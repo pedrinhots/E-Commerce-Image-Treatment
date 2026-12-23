@@ -1,6 +1,6 @@
 """The local AI models: are they on this PC, and download progress for the screen.
 
-The models are not inside the app (BiRefNet ~930 MB, SAM ~360 MB). They
+The models are not inside the app (BiRefNet ~930 MB, SAM ~360 MB, Real-ESRGAN ~5 MB). They
 download the first time they are needed, or when the user clicks
 "Download now". rembg does the download and checks the file's hash; here we
 only follow its progress bar (tqdm) so the browser can show it.
@@ -15,6 +15,8 @@ MODELS = {
     "birefnet-general": {"label": "Background AI (BiRefNet)", "size_mb": 928, "files": ["birefnet-general.onnx"]},
     "sam": {"label": "Mark the product (SAM)", "size_mb": 359,
             "files": ["sam_vit_b_01ec64.encoder.onnx", "sam_vit_b_01ec64.decoder.onnx"]},
+    # not a rembg model: upscale.py downloads it (small, no byte progress)
+    "real-esrgan": {"label": "Improve resolution (Real-ESRGAN)", "size_mb": 5, "files": []},
 }
 
 _lock = threading.Lock()
@@ -30,6 +32,9 @@ def _session_class(key: str):
 
 def installed(key: str) -> bool:
     try:
+        if key == "real-esrgan":
+            import upscale
+            return upscale.installed()
         cls = _session_class(key)
         return all(cls.resolve_existing(f) for f in MODELS[key]["files"])
     except Exception:
@@ -99,7 +104,11 @@ def _ensure(key: str):
         _state[key].update(state="downloading", done=0, total=MODELS[key]["size_mb"] << 20,
                            error=None, base_next=0)
     try:
-        _session_class(key).download_models()
+        if key == "real-esrgan":
+            import upscale
+            upscale._model_path()
+        else:
+            _session_class(key).download_models()
         with _lock:
             _state[key]["state"] = "ready"
     except Exception as e:
@@ -115,7 +124,7 @@ def _friendly(e: Exception) -> str:
     if "hash" in t.lower():
         return "the download arrived damaged, try again"
     if any(w in t for w in ("URLError", "timed out", "Connection", "getaddrinfo", "SSL")):
-        return "no connection to github.com (firewall or proxy?). " + t[:120]
+        return "no connection to the download site (firewall or proxy?). " + t[:120]
     return t[:200]
 
 

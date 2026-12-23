@@ -27,6 +27,10 @@ _session = None
 _lock = threading.Lock()
 
 
+def installed() -> bool:
+    return any(HOME.rglob("*.onnx"))
+
+
 def _model_path() -> Path:
     found = list(HOME.rglob("*.onnx"))
     if found:
@@ -85,15 +89,3 @@ def upscale4(img: Image.Image) -> Image.Image:
             acc[Y:Y + TILE * SCALE, X:X + TILE * SCALE] += wgt
     out = (out / np.maximum(acc, 1e-6))[:h * SCALE, :w * SCALE]
     return Image.fromarray((out.clip(0, 1) * 255 + 0.5).astype(np.uint8))
-
-
-def enhance(img: Image.Image, target_long: int) -> Image.Image:
-    """Enlarge so the long side reaches at least target_long, keeping alpha.
-    Returns the image unchanged when it is already big enough."""
-    if max(img.size) >= target_long:
-        return img
-    alpha = img.getchannel("A") if img.mode in ("RGBA", "LA") else None
-    big = upscale4(img)
-    if alpha is not None:
-        big.putalpha(alpha.resize(big.size, Image.LANCZOS))
-    return big

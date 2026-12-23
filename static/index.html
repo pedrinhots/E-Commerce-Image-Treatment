@@ -153,6 +153,10 @@ a.btn:hover{border-color:var(--brand)}
 .ck .y{color:var(--ok)}.ck .n{color:var(--red);border-color:var(--red);font-weight:600}.ck .u{color:var(--mut)}.ck .w{color:var(--amber);border-color:var(--amber)}
 .dline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .lvl{font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;display:inline-block}
+.lvl.ready,.lvl.approved{background:var(--ok-soft);color:var(--ok)}.lvl.review{background:var(--amber-soft);color:var(--amber)}.lvl.problem{background:var(--red-soft);color:var(--red)}
+.was summary{cursor:pointer;font-size:13px;color:var(--mut)}.was .ck{margin-top:6px}.was .ck .n{color:var(--mut);border-color:var(--line);font-weight:400}.was .ck .w{color:var(--mut);border-color:var(--line)}.was .ck .y{color:var(--mut)}
+.now{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:15px}.now button{min-height:36px;font-size:14px;border-radius:99px;padding:4px 14px}.now button b{margin-right:4px}.now .g b{color:var(--ok)}.now .a b{color:var(--red)}.now button[aria-pressed=true]{outline:2px solid var(--ink)}
+.tile small.okd{color:var(--ok);font-weight:600}.tile.alld b{color:var(--mut)}
 .lvl.none{background:var(--ok-soft);color:var(--ok)}.lvl.light{background:var(--amber-soft);color:var(--amber)}.lvl.full{background:var(--red-soft);color:var(--red)}
 .tipw{position:relative;display:inline-block}
 .tipb{min-height:24px;width:24px;height:24px;padding:0;border-radius:50%;font:700 13px/1 Georgia,serif;font-style:italic;color:var(--brand-ink);border:1.5px solid var(--brand);background:var(--card)}
@@ -165,6 +169,44 @@ a.btn:hover{border-color:var(--brand)}
 .st.analisado{background:#3b6fb6}.st.baixar{background:var(--mut)}
 .more{grid-column:1/-1;justify-self:center}
 
+/* treatment steps */
+.autos{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:12px 0 4px;font-size:14px}
+.autos b{margin-right:4px}
+.autos span{background:var(--ok-soft);color:var(--ok);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600}
+.opts{display:grid;gap:0;margin-top:8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.opt b{font-size:15px}.opt p{margin:1px 0 0;font-size:13.5px;color:var(--mut)}
+.opt p.care{color:var(--amber)}.opt p.care b{font-size:inherit}
+.opt .own{font-size:13.5px;color:var(--mut)}
+.aitag{font-size:11.5px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--soft)}
+.seg button{border:0;border-radius:0;background:transparent;min-height:36px;padding:4px 13px;font-size:14px;color:var(--mut);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff;font-weight:600}
+.seg button:focus-visible{outline-offset:-3px}
+.sfoot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.sfoot .hint{flex:1 1 260px;font-size:13.5px}
+@media(max-width:640px){.opt{grid-template-columns:1fr}.opt .seg{justify-self:start}}
+.stp{border:1px solid var(--line);border-radius:8px}
+.stp summary{cursor:pointer;padding:7px 10px;font-size:14px;font-weight:600;border-radius:8px}
+.stp summary small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:4px}
+.stp summary .sugl{display:block;font-weight:600;font-size:12.5px;color:var(--amber);padding-left:16px}
+.stp .in{padding:2px 10px 10px;display:grid;gap:9px}
+.stp .so{display:grid;gap:4px}
+.stp .so>div:first-child{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13.5px;font-weight:600}
+.stp .seg button{min-height:32px;font-size:13px;padding:3px 10px}
+.stp .seg{justify-self:start}
+.stp .so>.meta{font-size:12.5px}
+.sug{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--mut)}
+.sug.y{background:var(--amber-soft);color:var(--amber)}
+.hintmark{font-size:13px;background:var(--amber-soft);color:var(--amber);border-radius:6px;padding:6px 8px}
+
+.enh.up{border:1px solid var(--brand);background:var(--brand-soft)}.enh.up .lbl{color:var(--brand-ink)}
+.tile{align-content:start}.tile .chk2{color:var(--amber);font-weight:600}
+.tile .up{color:var(--brand-ink);font-weight:700}.lim{color:var(--brand-ink);font-weight:600}
+#more2{display:grid;gap:8px;margin-bottom:12px}#more2:empty{display:none}
+.inv{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border-radius:var(--r);border:1px solid var(--brand);background:var(--brand-soft);font-size:15px}
+.inv span{flex:1 1 300px}.inv.back{border-color:var(--line);background:var(--soft)}.inv button{font-size:14px}
 /* toast */
 .enh{display:grid;gap:4px;padding:8px;border-radius:8px;border:1px dashed var(--line)}
 .enh.on{border-style:solid;border-color:#6b4fbf;background:light-dark(#f2eefc,#221c33)}
@@ -199,6 +241,8 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
 #clr button.danger{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#imp2{max-width:min(94vw,560px)}
+#aps{max-width:min(94vw,560px)}
 #ai{display:none;border-color:var(--brand)}#ai.show{display:block}
 #ai h2{margin:0 0 6px;font-size:17px}#ai p{margin:4px 0;color:var(--mut)}#ai .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
 #ai .bad{color:var(--red)}#ai .mline{font-variant-numeric:tabular-nums;font-size:14px}
@@ -209,15 +253,24 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
   <div class="logo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Crect x='14' y='14' width='36' height='36' rx='4' fill='%23fff'/%3E%3Cpath d='M22 42l7-9 5 6 4-5 6 8z' fill='%232563eb'/%3E%3Ccircle cx='38' cy='24' r='3.5' fill='%232563eb'/%3E%3C/svg%3E" alt=""><div>E-Commerce Image Treatment<small>Any product photo, ready for the store: 1100 × 1100, clean white background</small></div></div>
   <nav class="sumbar" id="sumbar" aria-label="Batch summary">
     <button type="button" data-f="fila" aria-pressed="false" title="Show images waiting to be processed"><b id="s-fila">0</b>in queue</button><i class="sep">·</i>
-    <button type="button" data-f="pronto" aria-pressed="false" title="Show processed images"><b id="s-pronto">0</b>ready</button><i class="sep">·</i>
+    <button type="button" data-f="ready" aria-pressed="false" title="Show treated images that are ready to use"><b id="s-ready">0</b>ready</button><i class="sep">·</i>
     <button type="button" data-f="attn" aria-pressed="false" title="Show errors and images marked to review"><b id="s-attn">0</b>need attention</button>
   </nav>
 </div></header>
 
 <main>
 <section class="card" id="ai" aria-live="polite" aria-labelledby="aih"></section>
+<section class="card" aria-labelledby="h0">
+  <h2 id="h0"><span class="step">1</span>Choose the treatment</h2>
+  <p class="hint">The app checks what each photo needs. You decide what it may do about it, for the whole batch here or image by image on each card. All AIs run on this computer: your photos are never sent to a cloud AI.</p>
+  <div class="autos"><b>E-commerce essentials (automatic)</b><span>1100×1100 size</span><span>White canvas</span><span>Minimum margin</span><span>Centred</span></div>
+  <div class="opts" id="opts"></div>
+  <div class="sfoot"><span class="hint">These choices apply to new images and to images checked but not processed yet. To use them on images already treated, click the button.</span>
+    <button type="button" id="apsopen">Apply to images already in the list…</button></div>
+</section>
+
 <section class="card" aria-labelledby="h1">
-  <h2 id="h1"><span class="step">1</span>Add images</h2>
+  <h2 id="h1"><span class="step">2</span>Add images</h2>
   <p class="hint">Each row is one image: its <b>SKU_NAME</b> and a <b>link</b> or <b>photo</b>. You can also paste several spreadsheet rows at once into any column.</p>
   <div id="drop" role="button" tabindex="0" aria-label="Choose photos"><b>Drop photos here or click to choose</b><span>Several at once. Each photo becomes a row, with the SKU_NAME taken from the file name.</span></div>
   <div class="imp">
@@ -249,16 +302,18 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
 </section>
 
 <section class="card" id="diag" aria-labelledby="h2d">
-  <h2 id="h2d"><span class="step">2</span>Diagnosis: what each image needs</h2>
-  <p class="hint">Common marketplace main-image criteria, checked before any AI runs. <b>Basic standard:</b> square canvas, white background, centred. <b>Higher standard:</b> resolution, margin all around. Each image is counted in the group of its <b>main problem</b> and can fail more than one check: the ⓘ on each image shows all of them and what will be done. Only the red group needs the AI. Click a group to see its images.</p>
+  <h2 id="h2d"><span class="step">3</span>Diagnosis: what was found in the original photos</h2>
+  <p class="hint">Common marketplace main-image criteria, checked before any AI runs. <b>Basic standard:</b> square canvas, white background, centred. <b>Higher standard:</b> resolution, margin all around. An image with more than one problem is counted in <b>every group it belongs to</b>, so the groups can add up to more than the number of images. The ⓘ on each image shows all its checks and what will be done. Click a group to see its images.</p>
+  <p class="hint" id="dcount" style="margin-top:8px"></p>
+  <div class="now" id="now" hidden></div>
   <div class="tiles">
     <button class="tile none" data-f="none" aria-pressed="false"><b id="t-none">0</b><span>Already OK</span><small>passed every check</small></button>
-    <button class="tile background" data-f="background" aria-pressed="false"><b id="t-background">0</b><span>Background</span><small>needs the AI cutout</small></button>
+    <button class="tile background" data-f="background" aria-pressed="false"><b id="t-background">0</b><span>Background</span><small>not pure white</small></button>
     <button class="tile margin_tight" data-f="margin_tight" aria-pressed="false"><b id="t-margin_tight">0</b><span>Margin too tight</span><small>product touches the edge</small></button>
     <button class="tile margin_wide" data-f="margin_wide" aria-pressed="false"><b id="t-margin_wide">0</b><span>Margin too wide</span><small>product too small</small></button>
     <button class="tile center" data-f="center" aria-pressed="false"><b id="t-center">0</b><span>Off centre</span><small>shifted to one side</small></button>
     <button class="tile square" data-f="square" aria-pressed="false"><b id="t-square">0</b><span>Not square</span><small>put on a 1:1 canvas</small></button>
-    <button class="tile resolution" data-f="resolution" aria-pressed="false"><b id="t-resolution">0</b><span>Low resolution</span><small>only problem; needs a bigger photo</small></button>
+    <button class="tile resolution" data-f="resolution" aria-pressed="false"><b id="t-resolution">0</b><span>Low resolution</span><small>bigger photo or AI</small></button>
   </div>
   <div class="dnext" id="dnext"></div>
 </section>
@@ -271,7 +326,7 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
 
 <section class="card" aria-labelledby="h3">
   <div class="bar">
-    <h2 id="h3" style="margin-right:8px"><span class="step">3</span>Images</h2>
+    <h2 id="h3" style="margin-right:8px"><span class="step">4</span>Images</h2>
     <button class="chip" data-f="all" aria-pressed="true">All<span id="c-all">0</span></button>
     <button class="chip" data-f="analisado" aria-pressed="false">Checked, not processed<span id="c-analisado">0</span></button>
     <button class="chip" data-f="pronto" aria-pressed="false">Done<span id="c-pronto">0</span></button>
@@ -285,6 +340,7 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
       <button id="clear" type="button" class="danger">Clear history</button>
     </div>
   </div>
+  <div id="more2"></div>
   <div id="list"></div>
 </section>
 </main>
@@ -302,6 +358,16 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
   <label class="chk"><input type="checkbox" id="clrimg"> Also delete the final images. <b>Their links stop working</b>, including links already in a spreadsheet.</label>
   <div class="dacts"><button type="button" id="clrcancel">Cancel</button><button class="danger" type="button" id="clrgo">Clear history</button></div>
 </dialog>
+<dialog id="imp2" aria-labelledby="imp2t">
+  <h2 id="imp2t"></h2>
+  <p id="imp2p"></p>
+  <div class="dacts"><button type="button" id="imp2cancel">Cancel</button><button class="pri" type="button" id="imp2go">Start</button></div>
+</dialog>
+<dialog id="aps" aria-labelledby="apst">
+  <h2 id="apst">Apply this treatment to images in the list?</h2>
+  <p id="apsp"></p>
+  <div class="dacts"><button type="button" id="apscancel">Cancel</button><button class="pri" type="button" id="apsgo">Apply</button></div>
+</dialog>
 <dialog id="mark" aria-labelledby="markt">
   <h2 id="markt">Mark the product</h2>
   <p>Drag a rectangle around the whole product, including anything sitting on it. Only what is inside goes into the cutout.</p>
@@ -313,10 +379,67 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const PATHS={fundo_branco:"already on white: margin only",quadro_inteiro:"product fills the photo",ia_local:"local AI",ia_local_moldura:"local AI inside a frame",transparente:"transparent PNG",caixa:"marked by hand",nada_encontrado:"nothing found"};
+let models=[];
+const PATHS={fundo_branco:"already on white: margin only",quadro_inteiro:"product fills the photo",fundo_mantido:"background kept",fundo_mantido_perto:"background kept, closer",ia_local:"local AI",ia_local_moldura:"local AI inside a frame",transparente:"transparent PNG",caixa:"marked by hand",nada_encontrado:"nothing found: whole photo kept"};
 const ST={baixar:"downloading",fila:"queued",processando:"processing",pronto:"done",erro:"error",analisado:"checked"};
 const FIX={none:"Already OK",background:"Background",margin_tight:"Margin too tight",margin_wide:"Margin too wide",center:"Off centre",square:"Not square",resolution:"Low resolution"};
-const LVL={none:"No treatment",light:"Light treatment (no AI)",full:"Full treatment (AI)"};
+const LVL={none:"No treatment",light:"Light treatment",full:"Background AI suggested"};
+// --- treatment steps: the optional ones. auto = when the diagnosis says so
+const OPT={
+  background:{t:"Remove the background",ai:"BiRefNet",key:"birefnet-general",d:"Cuts out the product and erases the original scene."},
+  closer:{t:"Bring the product closer",d:"Enlarges a product that is too small in the frame."},
+  enhance:{t:"Improve the resolution",ai:"Real-ESRGAN",key:"real-esrgan",d:"Makes small photos sharper, but it redraws details and can get small label text wrong."}};
+const DEF={background:"auto",closer:"auto",enhance:"off"},VAL={auto:"When needed",on:"Always",off:"Off"},VAL1={auto:"When needed",on:"Yes",off:"No"};
+let batchSteps={...DEF};
+try{const v=JSON.parse(localStorage.getItem("steps")||"{}");for(const k in DEF)if(v[k] in VAL&&k!=="enhance")batchSteps[k]=v[k]}catch{}  // the upscaler can invent text: always starts Off
+const seg=(k,v,names,label)=>`<div class="seg" role="group" aria-label="${esc(label)}">${Object.entries(names).map(([x,n])=>`<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${x===v}">${n}</button>`).join("")}</div>`;
+function aiTag(o){
+  if(!o.ai)return `<span class="aitag">no AI</span>`;
+  const m=models.find(x=>x.key===o.key);
+  return `<span class="aitag">local AI: ${o.ai}${m?(m.state==="ready"?", on this computer":`, downloads once (${m.size_mb} MB)`):""}</span>`;
+}
+function renderSteps(){
+  $("#opts").innerHTML=Object.entries(OPT).map(([k,o])=>`<div class="opt"><div><b>${o.t}</b>${aiTag(o)}<p>${o.d}</p>${k!=="enhance"?"":batchSteps[k]==="off"?`<p class="care"><b>Off by default.</b> Recommended one image at a time, from its card, so you can check each result.</p>`:`<p class="care"><b>On for the whole batch.</b> Every improved image goes to To review: compare each one with the original. It goes back to Off when the page is reopened.</p>`}</div>${seg(k,batchSteps[k],VAL,o.t)}</div>`).join("")+
+    `<div class="opt"><div><b>Mark the product</b>${aiTag({ai:"SAM, by Meta",key:"sam"})}<p>For photos with more than one object, or when the automatic cutout gets it wrong: draw a rectangle and the AI cuts out only what is inside.</p></div><span class="own">Always per image, on its card</span></div>`;
+}
+$("#opts").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;
+  batchSteps[b.dataset.k]=b.dataset.v;try{localStorage.setItem("steps",JSON.stringify(batchSteps))}catch{}
+  renderSteps();$(`#opts [data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`).focus();diagnosis()});
+const FNAME={all:"every image",analisado:"checked, not processed",pronto:"done",rev:"to review",ready:"ready",up_enhance:"resolution can be improved",up_background:"background can be removed",up_closer:"product can come closer",up_mark:"product can be marked",fila:"in queue",erro:"errors",attn:"need attention"};
+$("#apsopen").addEventListener("click",()=>{
+  const n=totalIn(filter);if(!n){toast("No images in the current filter.");return}
+  $("#apsp").innerHTML=`<b>${n}</b> image(s) in the current filter (<b>${esc(FNAME[filter]||FIX[filter])}</b>) will be processed again with:<br>`+
+    Object.entries(OPT).map(([k,o])=>`${o.t}: <b>${VAL[batchSteps[k]]}</b>`).join("<br>")+
+    `<br><br>This replaces choices made image by image. Rectangles drawn with Mark the product stay, and links already created keep working.`;
+  $("#apsgo").textContent=`Apply to ${n}`;$("#aps").showModal();$("#apscancel").focus()});
+$("#apscancel").addEventListener("click",()=>$("#aps").close());
+$("#apsgo").addEventListener("click",async()=>{const fd=new FormData();fd.append("steps",JSON.stringify(batchSteps));fd.append("filter",filter);
+  try{const x=await api("api/apply-steps",{method:"POST",body:fd});edits={};$("#aps").close();toast(`${x.queued} image(s) back in the queue.`);load()}catch(err){$("#aps").close();toast(err.message,true)}});
+
+// choices on a card: kept here until "Apply", because the list redraws itself
+let edits={},openSteps=new Set();
+const stepsOf=j=>edits[j.id]||j.steps;
+function stepsHtml(j){
+  if(!j.steps)return "";
+  const v=stepsOf(j),nd=(j.diag&&j.diag.needs)||{},dirty=!!edits[j.id];
+  const ran=new Set(j.status==="pronto"&&j.done?j.done.steps:[]);
+  const sg=k=>!j.diag||ran.has(k)?"":nd[k]===true?`<span class="sug y">suggested</span>`:nd[k]===null?`<span class="sug">known after the cutout</span>`:`<span class="sug">not needed</span>`;
+  const res=k=>ran.size?(ran.has(k)?`<span class="meta">✓ applied</span>`:`<span class="meta">not applied</span>`):"";
+  // what the diagnosis asks for and has not been applied yet; once treated,
+  // what is left is offered in its own box on the card
+  const sugg=Object.keys(OPT).filter(k=>nd[k]===true&&!ran.has(k)&&!j.result&&!(k==="background"&&j.marked)).map(k=>OPT[k].t.toLowerCase());
+  if(j.done&&j.done.suggest_mark&&!j.marked&&!j.result)sugg.push("mark the product");
+  const row=k=>`<div class="so"><div>${OPT[k].t} ${sg(k)} ${res(k)}</div>`+
+    (k==="background"&&j.marked?`<span class="meta">Replaced by the rectangle you drew.</span>`:seg(k,v[k],VAL1,OPT[k].t))+
+    (k==="closer"&&ran.has("closer_unknown")?`<span class="meta">Not enlarged: the product position is unknown in this scene. Remove the background or mark the product.</span>`:"")+`</div>`;
+  return `<details class="stp"${openSteps.has(j.id)?" open":""}><summary>Treatment steps<small>${dirty?"not applied yet":j.steps_own==="1"?"chosen for this image":"same as the batch"}</small>${sugg.length?`<span class="sugl">Suggested: ${sugg.join(", ")}</span>`:""}</summary><div class="in">
+    ${Object.keys(OPT).map(row).join("")}
+    <div class="so"><div>Mark the product ${j.done&&j.done.suggest_mark&&!j.marked?`<span class="sug y">suggested</span>`:""}${j.marked?`<span class="meta">✓ rectangle drawn</span>`:""}</div>${j.marked?`<button type="button" data-a="unmark" style="min-height:32px;font-size:13px;justify-self:start">Remove the mark</button>`:`<span class="meta">Use the Mark the product button below to draw a rectangle.</span>`}</div>
+    ${dirty?`<div style="display:flex;gap:6px"><button type="button" class="gen" data-a="redo">Apply to this image</button><button type="button" class="ghost" data-a="resetsteps">Discard</button></div>`:""}
+  </div></details>`;
+}
+document.addEventListener("toggle",e=>{if(!e.target.matches||!e.target.matches("details.stp"))return;const id=e.target.closest(".job").dataset.id;e.target.open?openSteps.add(id):openSteps.delete(id)},true);
+
 const CK=[["square","Square"],["background","White background"],["center","Centred"],["resolution","Resolution"],["margin_tight","Margin not too tight"],["margin_wide","Margin not too wide"]];
 function diagHtml(d,done){
   if(!d||!d.level)return "";
@@ -336,6 +459,27 @@ function diagHtml(d,done){
     <span class="tipw"><button type="button" class="tipb" aria-label="What the system understood about this image">i</button><span class="tip" role="tooltip">${tip}</span></span></div>
     <div class="ck">${checks.map(([k,l])=>`<span class="${st(k)}" title="${esc(d[k].info)}"><i>${ic[st(k)]}</i>${l}</span>`).join("")}</div>`;
 }
+// after the treatment: the checklist of the final image. What was wrong in the
+// original stays available, folded and without alarm colours.
+const RES={ready:"Ready for e-commerce",approved:"Approved by you",review:"Check before using",problem:"Still needs attention"};
+let openWas=new Set();
+function resultHtml(j){
+  const r=j.result,d=j.diag||{},c=r.checks,n=r.fixed.length;
+  const st=k=>c[k].ok===true?"y":c[k].ok===null?"u":(c[k].warn||r.state==="approved")?"w":"n";
+  const ic={y:"✓",n:"✗",u:"–",w:"⚠"};
+  const name=(k,l)=>k==="resolution"&&c[k].ok===false?"Low resolution original (optional)":k==="margin_wide"&&c[k].ok===false?"Margin still wide":k==="background"&&c[k].ok===false?"Background not white":l+(c[k].fixed?" (fixed)":"");
+  const ks=CK.filter(([k])=>c[k]).sort((a,b)=>"nwyu".indexOf(st(a[0]))-"nwyu".indexOf(st(b[0])));
+  const note=n?`${n} issue${n>1?"s":""} fixed`:r.had_issues?"":"the original was already fine",up=j.offers.length;
+  const tip=`<h4>Final image</h4><ul>${ks.map(([k,l])=>`<li class="t${st(k)}">${ic[st(k)]} <b>${name(k,l)}</b>: ${esc(c[k].info)}</li>`).join("")}</ul>`+
+    (d.plan&&d.plan.length?`<h4>What was done</h4><ol>${d.plan.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`:"")+
+    (d.manual?`<p class="tu" style="font-weight:400;margin-top:8px">${esc(d.manual)}</p>`:"");
+  const was=r.had_issues?CK.filter(([k])=>d[k]&&d[k].ok===false):[];
+  return `<div class="dline"><span class="lvl ${r.state}">${RES[r.state]}</span><span class="meta">${note}</span>${up?`<span class="meta lim">✦ ${up} improvement${up>1?"s":""} available</span>`:""}
+    <span class="tipw"><button type="button" class="tipb" aria-label="Details of the final image">i</button><span class="tip" role="tooltip">${tip}</span></span></div>
+    <div class="ck">${ks.map(([k,l])=>`<span class="${st(k)}" title="${esc(c[k].info)}"><i>${ic[st(k)]}</i>${name(k,l)}</span>`).join("")}</div>`+
+    (was.length?`<details class="was"${openWas.has(j.id)?" open":""}><summary>What was wrong in the original (${was.length})</summary><ul class="meta" style="margin:4px 0 0;padding-left:18px">${was.map(([k])=>`<li><b>${FIX[k]}</b>: ${esc(d[k].info)}</li>`).join("")}</ul></details>`:"");
+}
+document.addEventListener("toggle",e=>{if(!e.target.matches||!e.target.matches("details.was"))return;const id=e.target.closest(".job").dataset.id;e.target.open?openWas.add(id):openWas.delete(id)},true);
 let sum={status:{},actions:{},review:0,total:0},shown=120;
 let cfg={},jobs=[],filter="all",timer=null,batch=null;
 
@@ -346,10 +490,11 @@ const fmt=s=>s<60?`${Math.max(1,Math.round(s))} s`:`${Math.floor(s/60)} min ${St
 
 
 // --- local AI models: first-run download with progress
-let models=[],mtimer=null,mwas=false;
+let mtimer=null,mwas=false;
 const MB=b=>Math.round(b/1048576);
 async function checkModels(){
   try{models=await api("api/models")}catch{return}
+  renderSteps();
   const busy=models.filter(m=>m.state==="downloading"||m.state==="checking");
   const main=models.find(m=>m.key==="birefnet-general")||{};
   const show=busy.length||models.some(m=>m.state==="error")||main.state==="missing";
@@ -362,9 +507,9 @@ async function checkModels(){
   if(busy.length){
     const m=busy[0],pct=m.total?Math.min(100,m.done/m.total*100):0,left=m.speed?(m.total-m.done)/m.speed:0;
     h=`<h2 id="aih">Preparing the local AI: ${esc(m.label)}</h2>
-      <p>Only the first time. Keep this window open; photos already in the queue wait and then go on by themselves.</p>
+      <p>Only the first time: afterwards it runs from this computer. Keep this window open; photos already in the queue wait and then go on by themselves.</p>
       <div class="pbar"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <div class="mline">${m.state==="checking"?"Checking the downloaded file…":`${MB(m.done)} of ${MB(m.total)} MB (${pct.toFixed(0)}%)`+(m.speed?` · ${(m.speed/1048576).toFixed(1)} MB/s · about ${esc(fmt(left))} left`:"")}</div>`;
+      <div class="mline">${m.state==="checking"?"Checking the downloaded file…":!m.speed?"Starting the download…":`${MB(m.done)} of ${MB(m.total)} MB (${pct.toFixed(0)}%)`+(m.speed?` · ${(m.speed/1048576).toFixed(1)} MB/s · about ${esc(fmt(left))} left`:"")}</div>`;
   }else{
     const err=models.find(m=>m.state==="error");
     h=`<h2 id="aih">${err?"The AI download failed":"The local AI is not on this computer yet"}</h2>`+
@@ -382,8 +527,12 @@ async function init(){
   load();
 }
 
+let loadNo=0;
 async function load(){
-  try{[sum,jobs]=await Promise.all([api("api/summary"),api(`api/jobs?filter=${encodeURIComponent(filter)}&limit=${shown}`)])}catch(e){toast(e.message,true);return}
+  const no=++loadNo;let s,l;  // a slower, older answer must not replace the filter just clicked
+  try{[s,l]=await Promise.all([api("api/summary"),api(`api/jobs?filter=${encodeURIComponent(filter)}&limit=${shown}`)])}catch(e){if(no===loadNo)toast(e.message,true);return}
+  if(no!==loadNo)return;
+  [sum,jobs]=[s,l];
   render();progress();diagnosis();
   if(pending()&&!mtimer)checkModels();  // the worker may have started a model download
   clearTimeout(timer);
@@ -398,20 +547,38 @@ const finished=()=>S("pronto")+S("erro")+S("analisado");
 function diagnosis(){
   const a=sum.actions||{},tot=Object.values(a).reduce((x,y)=>x+y,0);
   $("#diag").classList.toggle("show",tot>0);
-  for(const k in FIX)$("#t-"+k).textContent=a[k]||0;
+  const okd=sum.ready||{},tn=S("pronto"),rv=sum.review||0,bad=rv+S("erro");
+  for(const k in FIX){const n=a[k]||0,r=okd[k]||0,el=$("#t-"+k),sm=el.parentElement.querySelector("small");
+    el.textContent=n;sm.dataset.t??=sm.textContent;
+    const up=(sum.tile_offers||{})[k]||0;
+    let ue=el.parentElement.querySelector(".up");if(!ue){ue=document.createElement("small");ue.className="up";el.parentElement.append(ue)}
+    ue.textContent=up?`✦ ${up} can still be improved`:"";
+    sm.textContent=r&&up?`✓ ${r===n?r:`${r} of ${n}`} ready to use`:!r?sm.dataset.t:r===n?`✓ ${n>1?"all ":""}treated and ready`:`✓ ${r} of ${n} treated and ready`;
+    // treated, but a person has not looked yet
+    const tc=(sum.to_check||{})[k]||0;
+    let ce=el.parentElement.querySelector(".chk2");if(!ce){ce=document.createElement("small");ce.className="chk2";ue.before(ce)}
+    ce.textContent=tc?`${tc} to review`:"";if(tc&&!r)sm.textContent="treated";
+    sm.classList.toggle("okd",!!r);el.parentElement.classList.toggle("alld",!!n&&r===n&&!up&&k!=="none")}
+  const ck=sum.checked||0,bad0=ck-(a.none||0);
+  $("#dcount").innerHTML=`<b>${ck}</b> image${ck===1?"":"s"} checked: <b>${bad0}</b> with at least one problem, <b>${a.none||0}</b> already OK.`;
+  // where the images stand now, apart from what the originals had
+  $("#now").hidden=!(tn||bad);
+  $("#now").innerHTML=`<span>Now, after the treatment:</span><button type="button" class="g" data-f="ready" aria-pressed="${filter==="ready"}"><b>${tn-rv}</b>ready for e-commerce</button><button type="button" class="${bad?"a":""}" data-f="attn" aria-pressed="${filter==="attn"}"><b>${bad}</b>still need attention</button>`;
   document.querySelectorAll(".tile").forEach(t=>t.setAttribute("aria-pressed",t.dataset.f===filter));
   const waiting=S("analisado");
   if(!waiting){$("#dnext").innerHTML=pending()?`<span>Checking… ${S("baixar")} left to download and check.</span>`:"";return}
   // how many of the checked ones need a fix: ask the server through the filters it knows
   const w=sum.waiting||{},fix=waiting-(w.none||0),per=cfg.avg_ai_seconds||25;
-  $("#dnext").innerHTML=`<span><b>${waiting}</b> checked and waiting: `+(fix?`<b>${fix}</b> need a fix, `+(sum.waiting_ai?`<b>${sum.waiting_ai}</b> of them with AI (about ${esc(fmt(sum.waiting_ai*per))}); the rest take seconds.`:`none with AI: it takes seconds.`)+``:`all already meet the SOP. Process them only if you need their links.`)+`</span><span class="sp"></span>
+  const bg=batchSteps.background,ai=bg==="off"?0:bg==="on"?waiting:sum.waiting_ai;
+  $("#dnext").innerHTML=`<span><b>${waiting}</b> checked and waiting: `+(fix?`<b>${fix}</b> need a fix, `+(ai?`background AI on <b>${ai}</b> (about ${esc(fmt(ai*per))}); the rest take seconds.`:`none with the background AI.`)+``:`all already OK. Process them only if you need their links.`)+(sum.waiting_own?` <b>${sum.waiting_own}</b> keep the choices made on their card.`:"")+`</span><span class="sp"></span>
     ${fix?`<button type="button" data-p="needs_fix" class="pri" style="font-size:15px;min-height:42px">Process the ${fix} that need a fix</button>`:""}
     <button type="button" data-p="all">Process all ${waiting}</button>`;
 }
 $("#dnext").addEventListener("click",async e=>{const b=e.target.closest("button[data-p]");if(!b)return;
-  const fd=new FormData();fd.append("which",b.dataset.p);
+  const fd=new FormData();fd.append("which",b.dataset.p);fd.append("steps",JSON.stringify(batchSteps));
   try{const r=await api("api/process-checked",{method:"POST",body:fd});toast(`${r.queued} image(s) sent to processing.`);load()}catch(err){toast(err.message,true)}});
 document.querySelectorAll("#sumbar button").forEach(t=>t.addEventListener("click",()=>{setFilter(filter===t.dataset.f?"all":t.dataset.f);$("#h3").scrollIntoView({behavior:"smooth",block:"start"})}));
+$("#now").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setFilter(filter===b.dataset.f?"all":b.dataset.f);$("#h3").scrollIntoView({behavior:"smooth",block:"start"})});
 document.querySelectorAll(".tile").forEach(t=>t.addEventListener("click",()=>setFilter(filter===t.dataset.f?"all":t.dataset.f)));
 
 // --- progress of the current queue (whole history counts)
@@ -435,22 +602,25 @@ function progress(){
 }
 
 // --- results
-function render(){
+const totalIn=f=>f==="all"?sum.total:f==="rev"?sum.review:f==="ready"?S("pronto")-(sum.review||0):f.startsWith("up_")?(sum.offers||{})[f.slice(3)]||0:f==="attn"?S("erro")+(sum.review||0):f==="fila"?pending():(f in FIX)?(sum.actions[f]||0):S(f);
+let lastHtml="";
+function render(force){
   $("#c-all").textContent=sum.total||0;$("#c-analisado").textContent=S("analisado");$("#c-pronto").textContent=S("pronto");
-  const SB={fila:pending(),pronto:S("pronto"),attn:S("erro")+(sum.review||0)};
+  const SB={fila:pending(),ready:S("pronto")-(sum.review||0),attn:S("erro")+(sum.review||0)};
   for(const[k,v]of Object.entries(SB)){const el=$("#s-"+k);el.textContent=v;el.parentElement.classList.toggle("zero",!v);el.parentElement.setAttribute("aria-pressed",filter===k)}
   $('#sumbar [data-f="attn"]').classList.toggle("hot",SB.attn>0);
   $("#c-rev").textContent=sum.review||0;$("#c-fila").textContent=pending();$("#c-erro").textContent=S("erro");
   document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filter));
+  invites();
   const vis=jobs;
-  if(!vis.length){$("#list").innerHTML=`<p class="empty">${sum.total?"Nothing in this filter.":"No images yet. Add photos, links or a spreadsheet above."}</p>`;return}
-  const totalHere=filter==="all"?sum.total:filter==="rev"?sum.review:filter==="attn"?S("erro")+(sum.review||0):filter==="fila"?pending():(filter in FIX)?(sum.actions[filter]||0):S(filter);
-  $("#list").innerHTML=vis.map(j=>{
+  if(!vis.length){lastHtml="";$("#list").innerHTML=`<p class="empty">${sum.total?"Nothing in this filter.":"No images yet. Add photos, links or a spreadsheet above."}</p>`;return}
+  const totalHere=totalIn(filter);
+  const html=vis.map(j=>{
     const ready=j.status==="pronto",review=ready&&j.review;
     const name=j.source.length>70?"…"+j.source.slice(-70):j.source;
     const ph=j.status==="processando"?`<span><span class="spin" aria-hidden="true"></span>processing…</span>`:j.status==="analisado"?`<span>Checked.<br>Not processed yet.</span>`:esc(ST[j.status]||j.status);
     const d=j.diag;
-    const ck=diagHtml(d,ready);
+    const ck=j.result?resultHtml(j):diagHtml(d,ready);
     return `<article class="job${review?" rev":""}${j.status==="erro"?" erro":""}" data-id="${esc(j.id)}">
       <div class="pics">
         <figure>${j.status==="baixar"?`<div class="ph"><span><span class="spin" aria-hidden="true"></span>downloading…</span></div>`:!j.has_original?`<div class="ph">no photo</div>`:`<img src="api/jobs/${esc(j.id)}/original" alt="Original" loading="lazy">`}<figcaption>Original</figcaption></figure>
@@ -462,27 +632,63 @@ function render(){
         ${ck}
         <div class="meta" title="${esc(j.source)}">${esc(name)}</div>
         ${j.error?`<div class="err">${esc(j.error)}</div>`:""}
-        ${ready?enhHtml(j)+urlHtml(j):""}
+        ${ready&&j.marked&&j.done&&j.done.suggest_mark?`<div class="hintmark">Check the cutout: ${esc(j.done.suggest_mark)}. If it is not right, use <b>Mark again</b>.</div>`:""}
+        ${ready?offersHtml(j)+enhHtml(j):""}${backHtml(j)}
+        ${stepsHtml(j)}
+        ${ready?urlHtml(j):""}
       </div>
       <div class="acts">
         ${review?`<button type="button" class="ok" data-a="ok">Looks good</button>`:""}
         ${ready?`<a class="btn" href="${esc(j.link)}" download target="_blank" rel="noopener">Download</a>`:""}
         <button type="button" data-a="redo"${j.status==="analisado"?' class="ok"':""}>${j.status==="analisado"?"Process":"Reprocess"}</button>
-        ${j.has_original?`<button type="button" data-a="mark">Mark the product</button>`:""}
+        ${j.has_original?`<button type="button" data-a="mark">${j.marked?"Mark again":"Mark the product"}</button>`:""}
         <button type="button" class="ghost" data-a="del">Remove</button>
       </div></article>`}).join("")+(vis.length<totalHere?`<button type="button" class="more" id="more">Show more (${vis.length} of ${totalHere})</button>`:"");
+  // redraw only when something changed: a poll must not close what is being edited
+  if(html!==lastHtml||force){lastHtml=html;$("#list").innerHTML=html}
 }
 $("#list").addEventListener("click",e=>{if(e.target.id==="more"){shown+=120;load()}},true);
 function setFilter(f){filter=f;shown=120;load()}
 
+// --- optional steps that could still improve a finished image. Offered, never run alone.
+const UP={
+  enhance:{b:"Improve the resolution (AI)",one:"Do it one image at a time, with the button on each card, and compare the result.",n:"with a low resolution original",d:"The original is small. The AI can give sharper logos and big text, but it may get small letters wrong, so compare the result."},
+  background:{b:"Remove the background (AI)",all:"Remove the background",n:"still with the original background",d:"The original background is still there. The AI can cut out the product and leave it on pure white."},
+  closer:{b:"Bring the product closer",all:"Bring the product closer",n:"with a wide margin",d:"The product looks small in the frame. It can be enlarged up to the 50 px margin."},
+  mark:{b:"Mark the product",n:"where marking the product may give a better cutout",d:""}};
+const BACK="Don't like it? Go back anytime.";
+const TILEUP={resolution:["enhance"],background:["background","mark"],margin_wide:["closer"]};
+function invites(){
+  const o=sum.offers||{},f=filter.startsWith("up_")?[filter.slice(3)]:TILEUP[filter]||(filter==="all"||filter==="pronto"?Object.keys(UP):[]);
+  const h=f.filter(k=>o[k]).map(k=>`<div class="inv"><span><b>✦ ${o[k]} image${o[k]>1?"s":""}</b> ${UP[k].n} can still be improved. ${UP[k].one?UP[k].one+" ":""}${BACK}</span>
+    ${filter==="up_"+k?"":`<button type="button" data-show="${k}">Show only these</button>`}${UP[k].all?`<button type="button" class="gen" data-all="${k}">${UP[k].all}${o[k]>1?` on all ${o[k]}`:""}</button>`:""}</div>`).join("")+
+    (sum.last_batch&&!pending()?`<div class="inv back"><span>The last batch change can be undone on <b>${sum.last_batch}</b> image${sum.last_batch>1?"s":""}. Images you accepted with Looks good stay as they are.</span><button type="button" data-back="1">Undo the last batch</button></div>`:"");
+  const box=$("#more2");if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}
+}
+let askGo=null;
+function ask(title,html,label,go){$("#imp2t").textContent=title;$("#imp2p").innerHTML=html;$("#imp2go").textContent=label;askGo=go;$("#imp2").showModal();$("#imp2cancel").focus()}
+$("#imp2cancel").addEventListener("click",()=>$("#imp2").close());
+$("#imp2go").addEventListener("click",async()=>{$("#imp2").close();try{await askGo()}catch(err){toast(err.message,true)}});
+$("#more2").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.show){setFilter("up_"+b.dataset.show);return}
+  if(b.dataset.back){ask("Undo the last batch?",`<b>${sum.last_batch}</b> image(s) go back to the version they had before. This is instant.`,"Undo",async()=>{const r=await api("api/undo-batch",{method:"POST"});toast(`${r.restored} image(s) back to the previous version.`);load()});return}
+  const k=b.dataset.all,n=sum.offers[k],per=cfg.avg_ai_seconds||25;
+  ask(`${UP[k].all} on ${n} image${n>1?"s":""}?`,`${esc(UP[k].d)}<br><br>`+(k==="background"?`Takes about ${esc(fmt(n*per))}. `:"")+
+    `The current versions are kept: you can go back on each image, or undo the whole batch.`,"Start",async()=>{const fd=new FormData();fd.append("step",k);const r=await api("api/improve",{method:"POST",body:fd});toast(`${r.queued} image(s) in the queue.`);load()})});
+function backHtml(j){
+  if(!j.undo||j.undo.only_enhance||j.status==="fila"||j.status==="processando")return "";
+  return `<div class="enh"><span class="lbl">Treatment changed</span><span class="meta">Don't like the result? The previous version is kept.</span>
+    <div class="row">${j.status==="pronto"?`<button type="button" data-a="cmpback">Compare with previous</button>`:""}<button type="button" data-a="undo">Go back</button></div></div>`;
+}
+function offersHtml(j){
+  return j.offers.map(k=>`<div class="enh up"><span class="lbl">✦ Can still be improved</span><span class="meta">${k==="mark"?`Check the cutout: ${esc(j.done.suggest_mark)}. If it is not right, draw a rectangle around the product.`:UP[k].d} ${BACK}</span>
+    <div class="row"><button type="button" class="gen" data-a="${k==="mark"?"mark":"improve"}" data-step="${k}">${UP[k].b}</button></div></div>`).join("");
+}
 function enhHtml(j){
-  const low=j.diag&&j.diag.resolution&&j.diag.resolution.ok===false;
-  if(j.enhanced==="1")return `<div class="enh on"><span class="lbl">✦ Resolution enhanced with AI</span>
-    <span class="meta">Check small text: the AI can invent letters.</span>
+  if(j.enhanced==="1")return `<div class="enh on"><span class="lbl">✦ Resolution improved with AI</span>
+    <span class="meta">Check small text against the original: the AI can invent letters.</span>
     <div class="row">${j.prev_link?`<button type="button" data-a="cmp">Compare before / after</button>`:""}<button type="button" data-a="unenh">Undo</button></div></div>`;
-  if(!low)return "";
-  return `<div class="enh"><span class="lbl">Low resolution</span><span class="meta">Optional AI upscaler: sharper logos and big text, but it may invent small letters. Compare and undo anytime.</span>
-    <div class="row"><button type="button" class="gen" data-a="enh">Enhance resolution (AI)</button></div></div>`;
+  return "";
 }
 function urlHtml(j){
   return `<div class="url"><span class="lbl">Link</span>
@@ -493,18 +699,27 @@ $("#list").addEventListener("click",async e=>{
   const card=b.closest(".job");if(!card)return;const id=card.dataset.id,j=jobs.find(x=>x.id===id);
   if(b.matches("img.res")){$("#dlgt").textContent="Before and after";$("#cap1").textContent="Original";$("#cap2").textContent="Result 1100×1100";$("#dorig").src=`api/jobs/${id}/original`;$("#dimg").src=b.src;$("#ddown").href=b.src;$("#dlg").showModal();return}
   try{
-    if(b.dataset.a==="enh"){b.disabled=true;await api(`api/jobs/${id}/enhance`,{method:"POST"});toast("Enhancing with AI… the first time it downloads a 5 MB model.");load();return}
-    if(b.dataset.a==="unenh"){await api(`api/jobs/${id}/unenhance`,{method:"POST"});toast("Back to the simple enlargement.");load();return}
+    if(b.dataset.a==="improve"){b.disabled=true;const fd=new FormData();fd.append("step",b.dataset.step);await api(`api/jobs/${id}/improve`,{method:"POST",body:fd});toast("Working on it. The current version is kept.");load();return}
+    if(b.dataset.a==="undo"){await api(`api/jobs/${id}/undo`,{method:"POST"});delete edits[id];toast("Back to the previous version.");load();return}
+    if(b.dataset.a==="cmpback"){$("#dlgt").textContent="Previous version vs. current";$("#cap1").textContent="Previous version";$("#cap2").textContent="Current version";
+      $("#dorig").src=j.undo.link;$("#dimg").src=j.link;$("#ddown").href=j.link;$("#dlg").showModal();return}
+    if(b.dataset.a==="unenh"){await api(`api/jobs/${id}/unenhance`,{method:"POST"});toast("Back to the previous version.");load();return}
     if(b.dataset.a==="cmp"){$("#dlgt").textContent="Simple enlargement vs. AI enhanced";$("#cap1").textContent="Simple enlargement";$("#cap2").textContent="AI enhanced: check small text";
       $("#dorig").src=j.prev_link;$("#dimg").src=j.link;$("#ddown").href=j.link;$("#dlg").showModal();return}
     if(b.dataset.a==="copy"){await navigator.clipboard.writeText(b.closest(".row").querySelector("input").value);b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1500)}
-    if(b.dataset.a==="redo"){await api(`api/jobs/${id}/reprocess`,{method:"POST",body:new FormData()});toast("Back in the queue.");load()}
+    if(b.dataset.k){const v={...stepsOf(j),[b.dataset.k]:b.dataset.v};
+      if(Object.keys(DEF).every(k=>v[k]===j.steps[k]))delete edits[id];else edits[id]=v;
+      openSteps.add(id);render();$("#list").querySelector(`.job[data-id="${id}"] [data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});return}
+    if(b.dataset.a==="resetsteps"){delete edits[id];render();return}
+    if(b.dataset.a==="unmark"){const fd=new FormData();fd.append("method","auto_ia_local");await api(`api/jobs/${id}/reprocess`,{method:"POST",body:fd});toast("Mark removed. Back in the queue.");load();return}
+    if(b.dataset.a==="redo"){const fd=new FormData();if(edits[id])fd.append("steps",JSON.stringify(edits[id]));
+      await api(`api/jobs/${id}/reprocess`,{method:"POST",body:fd});delete edits[id];toast("Back in the queue.");load()}
     if(b.dataset.a==="mark"){openMark(id);return}
     if(b.dataset.a==="sku"){const box=card.querySelector(".skuline");
       box.innerHTML=`<input type="text" value="${esc(j.sku||"")}" aria-label="SKU_NAME" maxlength="150"><button type="button" data-a="skusave">Save</button>`;
       const inp=box.querySelector("input");inp.focus();inp.select();
-      inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")box.querySelector("button").click();if(ev.key==="Escape")render()});return}
-    if(b.dataset.a==="skusave"){const fd=new FormData();fd.append("sku",card.querySelector(".skuline input").value);await api(`api/jobs/${id}/sku`,{method:"POST",body:fd});toast("SKU_NAME saved. A link already made keeps its file name.");load();return}
+      inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")box.querySelector("button").click();if(ev.key==="Escape")render(true)});return}
+    if(b.dataset.a==="skusave"){const fd=new FormData();fd.append("sku",card.querySelector(".skuline input").value);await api(`api/jobs/${id}/sku`,{method:"POST",body:fd});lastHtml="";toast("SKU_NAME saved. A link already made keeps its file name.");load();return}
     if(b.dataset.a==="ok"){await api(`api/jobs/${id}/ok`,{method:"POST"});load()}
     if(b.dataset.a==="del"){await api(`api/jobs/${id}`,{method:"DELETE"});toast("Removed from the list. Its link keeps working.");load()}
   }catch(err){toast(err.message,true)}
@@ -528,8 +743,8 @@ $("#stage").addEventListener("pointermove",e=>{if(start)draw(start,pos(e))});
 $("#stage").addEventListener("pointerup",e=>{if(start)draw(start,pos(e));start=null});
 $("#mcancel").addEventListener("click",()=>$("#mark").close());
 $("#mgo").addEventListener("click",async()=>{
-  if(!box)return;const fd=new FormData();fd.append("method","caixa");fd.append("box",box.map(v=>v.toFixed(4)).join(","));
-  try{await api(`api/jobs/${markId}/reprocess`,{method:"POST",body:fd});$("#mark").close();toast("Cutting out what you marked…");load()}catch(err){toast(err.message,true)}
+  if(!box)return;const fd=new FormData();fd.append("method","caixa");if(edits[markId])fd.append("steps",JSON.stringify(edits[markId]));fd.append("box",box.map(v=>v.toFixed(4)).join(","));
+  try{await api(`api/jobs/${markId}/reprocess`,{method:"POST",body:fd});delete edits[markId];$("#mark").close();toast("Cutting out what you marked…");load()}catch(err){toast(err.message,true)}
 });
 
 document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>setFilter(c.dataset.f)));
@@ -651,7 +866,7 @@ async function send(mode){
   const ok=rows.filter(r=>state(r)[0]==="ok");if(!ok.length)return;
   const fd=new FormData(),files=[];
   const items=ok.map(r=>r.file?(files.push(r.file),{file:files.length-1,sku:r.sku.trim()}):{url:r.url.trim(),sku:r.sku.trim()});
-  fd.append("items",JSON.stringify(items));fd.append("mode",mode);files.forEach(f=>fd.append("files",f));
+  fd.append("items",JSON.stringify(items));fd.append("mode",mode);fd.append("steps",JSON.stringify(batchSteps));files.forEach(f=>fd.append("files",f));
   $("#go").disabled=true;$("#gocheck").disabled=true;$("#go").textContent="Sending…";
   try{const r=await api("api/jobs",{method:"POST",body:fd});
     if(r.errors.length)toast(`${r.ids.length} image(s) queued. Errors: `+r.errors.join(" | "),true);else toast(`${r.ids.length} image(s) queued.`);
@@ -665,7 +880,7 @@ $("#csv").addEventListener("change",async e=>{csvFile=e.target.files[0]||null;e.
   if(!csvFile)return;const n=(await csvFile.text()).split(/\r?\n/).filter(l=>l.trim()).length-1;
   $("#impname").textContent=`${csvFile.name}: ${n} row(s)`;$("#impcheck").disabled=$("#impgo").disabled=false});
 async function importCsv(mode){
-  if(!csvFile)return;const fd=new FormData();fd.append("file",csvFile);fd.append("mode",mode);fd.append("limit",$("#implimit").value||"0");
+  if(!csvFile)return;const fd=new FormData();fd.append("file",csvFile);fd.append("mode",mode);fd.append("steps",JSON.stringify(batchSteps));fd.append("limit",$("#implimit").value||"0");
   $("#impcheck").disabled=$("#impgo").disabled=true;
   try{const r=await api("api/import",{method:"POST",body:fd});
     toast(`${r.added} image(s) added`+(r.error_count?`. ${r.error_count} row(s) skipped: ${r.errors.slice(0,3).join(" | ")}`:"."),r.error_count>0);
@@ -674,7 +889,7 @@ async function importCsv(mode){
 }
 $("#impcheck").addEventListener("click",()=>importCsv("check"));
 $("#impgo").addEventListener("click",()=>importCsv("process"));
-renderRows();
+renderRows();renderSteps();
 init();
 }
 </script>
